@@ -2801,13 +2801,13 @@ linmudechengguo
 
     function updateEchoComposer() {
       if (!echoComposeInput || !echoComposeSend) return;
-      const canHandBack = currentEchoChat === "mumian" && confessionRead() && !evidenceHandedBack();
-      const alreadySent = currentEchoChat === "mumian" && evidenceHandedBack();
+      const canHandBack = currentEchoChat === "mumian" && echoTriggered() && confessionRead() && !evidenceHandedBack();
+      const alreadySent = currentEchoChat === "mumian" && echoTriggered() && evidenceHandedBack();
 
       echoComposeInput.disabled = !canHandBack;
       echoComposeInput.value = canHandBack ? "完整证据" : "";
       echoComposeInput.placeholder = currentEchoChat === "mumian"
-        ? (alreadySent ? "完整证据已发送" : (confessionRead() ? "完整证据" : "发送消息…"))
+        ? (alreadySent ? "完整证据已发送" : (echoTriggered() && confessionRead() ? "完整证据" : "发送消息…"))
         : "当前对话暂无可发送内容";
 
       echoComposeSend.textContent = alreadySent ? "已发送" : (canHandBack ? "发送完整证据" : "发送");
@@ -2817,7 +2817,7 @@ linmudechengguo
     }
 
     function mumianHandbackTail() {
-      if (!evidenceHandedBack()) return "";
+      if (!echoTriggered() || !evidenceHandedBack()) return "";
       const replied = localStorage.getItem("mumian_handback_replied") === "1";
       return `
         <div class="echo-day">刚刚</div>
@@ -2848,7 +2848,7 @@ linmudechengguo
 
     if (echoComposeSend) {
       echoComposeSend.addEventListener("click", () => {
-        if (currentEchoChat !== "mumian" || !confessionRead() || evidenceHandedBack()) return;
+        if (currentEchoChat !== "mumian" || !echoTriggered() || !confessionRead() || evidenceHandedBack()) return;
 
         localStorage.setItem("evidence_handed_back", "1");
         localStorage.removeItem("mumian_handback_replied");
@@ -2917,6 +2917,9 @@ linmudechengguo
         localStorage.removeItem("null_searched");
         localStorage.removeItem("null_message_read");
         localStorage.removeItem("transfer_message_read");
+        localStorage.removeItem("null_confession_read");
+        localStorage.removeItem("evidence_handed_back");
+        localStorage.removeItem("mumian_handback_replied");
       }
     }
 
