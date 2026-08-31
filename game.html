@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>回声未止</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #071018;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .desktop {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+
+      background-image:
+        linear-gradient(
+          rgba(4, 10, 15, 0.08),
+          rgba(4, 10, 15, 0.12)
+        ),
+        url("assets/images/desktop-bg.jpg");
+
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .desktop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+
+      background:
+        radial-gradient(
+          circle at center,
+          transparent 45%,
+          rgba(0, 0, 0, 0.18) 100%
+        );
+    }
+
+    .clock-area {
+      position: absolute;
+      top: 45px;
+      left: 48px;
+      z-index: 5;
+      color: white;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .clock-time {
+      font-size: 52px;
+      font-weight: 300;
+      letter-spacing: 3px;
+    }
+
+    .clock-date {
+      margin-top: 6px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: rgba(240, 245, 248, 0.72);
+    }
+
+    .apps-area {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 58px;
+    }
+
+    .app {
+      width: 130px;
+      height: 145px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      gap: 13px;
+      border-radius: 18px;
+      cursor: pointer;
+
+      border: 1px solid transparent;
+      background: rgba(8, 18, 26, 0.02);
+
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .app:hover {
+      background: rgba(11, 27, 38, 0.28);
+      border-color: rgba(120, 175, 205, 0.18);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      transform: translateY(-5px);
+    }
+
+    .app img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 16px;
+      pointer-events: none;
+      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.34));
+    }
+
+    .app.files img {
+      border-radius: 9px;
+    }
+
+    .app-name {
+      color: rgba(245, 248, 250, 0.94);
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .bottombar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+
+      height: 62px;
+      z-index: 20;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 22px;
+
+      background: rgba(5, 11, 16, 0.68);
+      backdrop-filter: blur(18px);
+
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .system-button {
+      width: 46px;
+      height: 46px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .system-button:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .system-symbol {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      border: 1.7px solid rgba(225, 238, 245, 0.9);
+      transform: rotate(45deg);
+    }
+
+    .system-symbol::before {
+      content: "";
+      position: absolute;
+
+      width: 6px;
+      height: 6px;
+
+      left: 4.3px;
+      top: 4.3px;
+
+      background: rgba(225, 238, 245, 0.9);
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: rgba(225, 236, 242, 0.78);
+    }
+
+    .status-item {
+      width: 38px;
+      height: 38px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 20px;
+    }
+
+    .system-menu {
+      position: absolute;
+      left: 18px;
+      bottom: 76px;
+
+      width: 260px;
+      z-index: 60;
+
+      padding: 17px;
+
+      background: rgba(8, 16, 22, 0.95);
+      backdrop-filter: blur(22px);
+
+      border: 1px solid rgba(120, 175, 205, 0.16);
+      border-radius: 13px;
+
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transform: translateY(10px);
+
+      transition: 0.2s ease;
+    }
+
+    .system-menu.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .profile {
+      padding: 5px 5px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .profile-name {
+      color: #edf4f8;
+      font-size: 15px;
+    }
+
+    .profile-type {
+      margin-top: 5px;
+      color: rgba(180, 200, 212, 0.42);
+      font-family: monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .menu-section {
+      margin-top: 13px;
+    }
+
+    .menu-section-title {
+      padding: 0 7px 6px;
+      color: rgba(170, 195, 210, 0.34);
+      font-size: 8px;
+      letter-spacing: 3px;
+    }
+
+    .menu-item {
+      height: 40px;
+      padding: 0 10px;
+
+      display: flex;
+      align-items: center;
+
+      gap: 11px;
+      border-radius: 8px;
+
+      color: rgba(220, 232, 240, 0.70);
+
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: rgba(95, 150, 180, 0.09);
+      color: white;
+    }
+
+    .window {
+      position: absolute;
+
+      width: min(1050px, 86vw);
+      height: min(680px, 78vh);
+
+      left: 50%;
+      top: 50%;
+
+      z-index: 40;
+
+      transform: translate(-50%, -50%) scale(0.97);
+
+      background: #11191f;
+
+      border: 1px solid rgba(120, 175, 205, 0.18);
+      border-radius: 13px;
+
+      overflow: hidden;
+
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.50);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition: 0.2s ease;
+    }
+
+    .window.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .window-header {
+      height: 44px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 16px;
+
+      background: #0a1116;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .window-title {
+      color: rgba(230, 240, 245, 0.78);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .close-button {
+      width: 28px;
+      height: 28px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 6px;
+
+      color: rgba(220, 235, 245, 0.5);
+
+      cursor: pointer;
+    }
+
+    .close-button:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+
+    .file-manager {
+      height: calc(100% - 44px);
+      display: flex;
+    }
+
+    .file-sidebar {
+      width: 190px;
+
+      padding: 24px 14px;
+
+      background: #0c1419;
+
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+
+      position: relative;
+    }
+
+    .sidebar-title {
+      padding: 0 12px 13px;
+
+      font-size: 9px;
+      letter-spacing: 3px;
+
+      color: rgba(170, 195, 210, 0.34);
+    }
+
+    .sidebar-item {
+      height: 43px;
+
+      padding: 0 12px;
+
+      display: flex;
+      align-items: center;
+
+      gap: 11px;
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      color: rgba(220, 232, 238, 0.67);
+
+      font-size: 12px;
+
+      transition: 0.18s ease;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(95, 150, 180, 0.08);
+      color: white;
+    }
+
+    .sidebar-item.active {
+      background: rgba(90, 150, 180, 0.12);
+      color: #edf6fb;
+    }
+
+    .sidebar-symbol {
+      width: 19px;
+      color: #7699ad;
+      text-align: center;
+    }
+
+    .storage-info {
+      position: absolute;
+      left: 25px;
+      bottom: 25px;
+    }
+
+    .storage-user {
+      color: rgba(220, 232, 238, 0.65);
+      font-size: 11px;
+    }
+
+    .storage-label {
+      margin-top: 5px;
+      color: rgba(160, 180, 190, 0.32);
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .file-main {
+      flex: 1;
+      padding: 26px 30px;
+      overflow: auto;
+    }
+
+    .folder-header {
+      margin-bottom: 28px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .folder-name {
+      color: #e4edf2;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 2px;
+    }
+
+    .folder-count {
+      color: rgba(180, 200, 210, 0.35);
+      font-size: 10px;
+    }
+
+    .home-folders {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 20px;
+    }
+
+    .folder-card {
+      min-height: 135px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      gap: 14px;
+
+      border-radius: 13px;
+
+      cursor: pointer;
+
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.015);
+
+      transition: 0.2s ease;
+    }
+
+    .folder-card:hover {
+      background: rgba(90, 145, 175, 0.07);
+      border-color: rgba(110, 170, 200, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .folder-shape {
+      width: 54px;
+      height: 39px;
+
+      position: relative;
+
+      border-radius: 6px;
+
+      background: #627d8c;
+    }
+
+    .folder-shape::before {
+      content: "";
+      position: absolute;
+
+      width: 24px;
+      height: 8px;
+
+      top: -6px;
+      left: 4px;
+
+      border-radius: 4px 4px 0 0;
+
+      background: #627d8c;
+    }
+
+    .folder-card-name {
+      color: rgba(225, 236, 242, 0.82);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .file-table th {
+      padding: 10px 12px;
+
+      text-align: left;
+
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 2px;
+
+      color: rgba(160, 180, 190, 0.35);
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .file-table td {
+      padding: 12px;
+
+      color: rgba(220, 232, 238, 0.66);
+
+      font-size: 11px;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+    }
+
+    .file-row {
+      cursor: pointer;
+    }
+
+    .file-row:hover {
+      background: rgba(90, 145, 175, 0.05);
+    }
+
+    .file-name-cell {
+      color: rgba(230, 238, 242, 0.78) !important;
+    }
+
+    .file-type {
+      color: rgba(150, 180, 196, 0.42) !important;
+    }
+
+    .protected-file-row {
+      background: rgba(83, 137, 165, 0.035);
+    }
+
+    .protected-file-row:hover {
+      background: rgba(83, 137, 165, 0.12);
+    }
+
+    .lock-icon {
+      display: inline-flex;
+
+      width: 21px;
+      height: 21px;
+
+      margin-right: 8px;
+
+      align-items: center;
+      justify-content: center;
+
+      color: #8bb2c4;
+
+      font-size: 11px;
+
+      border: 1px solid rgba(130, 180, 205, 0.22);
+      border-radius: 5px;
+
+      background: rgba(90, 145, 175, 0.08);
+    }
+
+    .protected-type {
+      color: rgba(130, 180, 205, 0.78) !important;
+    }
+
+    .protected-date {
+      color: rgba(215, 225, 230, 0.58) !important;
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      gap: 24px;
+    }
+
+    .photo-card {
+      cursor: pointer;
+    }
+
+    .photo-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+
+      object-fit: cover;
+
+      border-radius: 8px;
+
+      background: #071016;
+
+      border: 1px solid rgba(255, 255, 255, 0.05);
+
+      transition: 0.2s ease;
+    }
+
+    .photo-card:hover .photo-thumb {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .photo-file-name {
+      margin-top: 10px;
+
+      color: rgba(230, 238, 242, 0.72);
+
+      font-size: 11px;
+    }
+
+    .photo-date {
+      margin-top: 4px;
+
+      color: rgba(160, 180, 190, 0.35);
+
+      font-size: 9px;
+    }
+
+    .photo-viewer {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 100;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(3, 7, 10, 0.86);
+
+      backdrop-filter: blur(12px);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition: 0.2s ease;
+    }
+
+    .photo-viewer.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .viewer-box {
+      width: min(1050px, 88vw);
+      height: min(700px, 84vh);
+
+      position: relative;
+
+      display: flex;
+      flex-direction: column;
+
+      background: #0a1116;
+
+      border: 1px solid rgba(120, 175, 205, 0.15);
+      border-radius: 12px;
+
+      overflow: hidden;
+
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
+    }
+
+    .viewer-header {
+      height: 45px;
+
+      flex-shrink: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 15px;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .viewer-name {
+      color: rgba(220, 232, 238, 0.65);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .viewer-buttons {
+      display: flex;
+      gap: 7px;
+    }
+
+    .viewer-button {
+      width: 30px;
+      height: 30px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 6px;
+
+      cursor: pointer;
+
+      color: rgba(220, 235, 245, 0.55);
+    }
+
+    .viewer-button:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: white;
+    }
+
+    .viewer-content {
+      flex: 1;
+
+      min-height: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 25px;
+
+      background: #050a0e;
+    }
+
+    .viewer-content img {
+      max-width: 100%;
+      max-height: 100%;
+
+      object-fit: contain;
+
+      border-radius: 3px;
+    }
+
+    .info-panel {
+      position: absolute;
+
+      top: 45px;
+      right: 0;
+      bottom: 0;
+
+      width: 280px;
+
+      padding: 25px;
+
+      z-index: 5;
+
+      background: rgba(11, 19, 24, 0.97);
+
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+
+      transform: translateX(100%);
+
+      transition: transform 0.22s ease;
+    }
+
+    .info-panel.show {
+      transform: translateX(0);
+    }
+
+    .info-title {
+      color: rgba(235, 242, 246, 0.80);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .info-file-name {
+      color: rgba(220, 232, 238, 0.68);
+      font-size: 11px;
+      margin-bottom: 28px;
+      word-break: break-all;
+    }
+
+    .info-block {
+      margin-bottom: 22px;
+    }
+
+    .info-label {
+      color: rgba(160, 180, 190, 0.35);
+      font-size: 9px;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .info-value {
+      color: rgba(230, 238, 242, 0.72);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .error-dialog {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 120;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(3, 7, 10, 0.48);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition: 0.15s ease;
+    }
+
+    .error-dialog.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .error-box {
+      width: 330px;
+
+      padding: 24px;
+
+      background: #111a20;
+
+      border: 1px solid rgba(120, 175, 205, 0.14);
+      border-radius: 10px;
+
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .error-title {
+      color: #e3edf2;
+      font-size: 14px;
+    }
+
+    .error-text {
+      margin-top: 13px;
+
+      color: rgba(200, 215, 223, 0.55);
+
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .error-actions {
+      margin-top: 22px;
+
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .error-ok {
+      width: 70px;
+      height: 32px;
+
+      border: none;
+      border-radius: 6px;
+
+      cursor: pointer;
+
+      background: rgba(95, 150, 180, 0.16);
+
+      color: #dceaf1;
+    }
+
+    .settings-placeholder {
+      height: calc(100% - 44px);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: rgba(170, 195, 208, 0.46);
+
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .memo-lock-overlay {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 200;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(2, 6, 9, 0.72);
+
+      backdrop-filter: blur(10px);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition: 0.18s ease;
+    }
+
+    .memo-lock-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .memo-lock-box {
+      width: 390px;
+
+      padding: 25px;
+
+      background: #10191f;
+
+      border: 1px solid rgba(125, 175, 200, 0.16);
+      border-radius: 12px;
+
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+
+      transform: translateY(8px);
+
+      transition: transform 0.18s ease;
+    }
+
+    .memo-lock-overlay.show .memo-lock-box {
+      transform: translateY(0);
+    }
+
+    .memo-lock-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .memo-lock-small {
+      color: rgba(145, 175, 190, 0.38);
+
+      font-size: 8px;
+      letter-spacing: 3px;
+
+      margin-bottom: 7px;
+    }
+
+    .memo-lock-title {
+      color: #e7f0f4;
+
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+
+    .memo-lock-close {
+      width: 28px;
+      height: 28px;
+
+      border: none;
+      border-radius: 6px;
+
+      background: transparent;
+
+      color: rgba(220, 235, 242, 0.45);
+
+      cursor: pointer;
+    }
+
+    .memo-lock-close:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+    }
+
+    .memo-lock-divider {
+      height: 1px;
+
+      margin: 19px 0 24px;
+
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .memo-lock-symbol {
+      display: flex;
+      justify-content: center;
+
+      margin-bottom: 18px;
+    }
+
+    .memo-lock-body {
+      width: 54px;
+      height: 54px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border: 1px solid rgba(120, 175, 205, 0.22);
+      border-radius: 50%;
+
+      background: rgba(90, 145, 175, 0.06);
+
+      color: rgba(145, 190, 210, 0.70);
+
+      font-size: 17px;
+    }
+
+    .memo-lock-description {
+      text-align: center;
+
+      color: rgba(210, 225, 232, 0.58);
+
+      font-size: 11px;
+
+      margin-bottom: 24px;
+    }
+
+    .memo-hint {
+      padding: 12px 14px;
+
+      margin-bottom: 14px;
+
+      border-left: 2px solid rgba(110, 170, 200, 0.45);
+
+      background: rgba(90, 145, 175, 0.045);
+
+      color: rgba(225, 235, 240, 0.72);
+
+      font-size: 12px;
+    }
+
+    .memo-hint span {
+      margin-right: 12px;
+
+      color: rgba(145, 180, 198, 0.42);
+
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .memo-password {
+      width: 100%;
+      height: 42px;
+
+      padding: 0 13px;
+
+      outline: none;
+
+      border: 1px solid rgba(120, 170, 195, 0.14);
+      border-radius: 7px;
+
+      background: rgba(3, 8, 11, 0.46);
+
+      color: #e6eff3;
+
+      font-family: monospace;
+      letter-spacing: 2px;
+    }
+
+    .memo-password:focus {
+      border-color: rgba(115, 175, 205, 0.45);
+    }
+
+    .memo-password.wrong {
+      border-color: rgba(190, 95, 95, 0.55);
+    }
+
+    .memo-error {
+      height: 24px;
+
+      padding-top: 7px;
+
+      color: rgba(215, 110, 110, 0.80);
+
+      font-size: 10px;
+
+      opacity: 0;
+    }
+
+    .memo-error.show {
+      opacity: 1;
+    }
+
+    .memo-actions {
+      margin-top: 12px;
+
+      display: flex;
+      justify-content: flex-end;
+
+      gap: 9px;
+    }
+
+    .memo-button {
+      min-width: 76px;
+      height: 34px;
+
+      border-radius: 6px;
+
+      cursor: pointer;
+
+      font-size: 11px;
+    }
+
+    .memo-cancel {
+      border: 1px solid rgba(255, 255, 255, 0.07);
+
+      background: transparent;
+
+      color: rgba(215, 225, 230, 0.55);
+    }
+
+    .memo-cancel:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .memo-unlock {
+      border: 1px solid rgba(105, 165, 195, 0.23);
+
+      background: rgba(85, 145, 175, 0.15);
+
+      color: rgba(230, 240, 245, 0.84);
+    }
+
+    .memo-unlock:hover {
+      background: rgba(85, 145, 175, 0.24);
+    }
+
+    .memo-open-overlay {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 210;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(2, 6, 9, 0.76);
+
+      backdrop-filter: blur(12px);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition: 0.2s ease;
+    }
+
+    .memo-open-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .memo-open-box {
+      width: min(720px, 82vw);
+      height: min(520px, 72vh);
+
+      background: #0d151b;
+
+      border: 1px solid rgba(120, 175, 205, 0.17);
+      border-radius: 12px;
+
+      overflow: hidden;
+
+      box-shadow: 0 35px 100px rgba(0, 0, 0, 0.6);
+    }
+
+    .memo-open-header {
+      height: 45px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 16px;
+
+      background: #091015;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .memo-open-title {
+      color: rgba(230, 240, 245, 0.76);
+
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .memo-open-close {
+      width: 28px;
+      height: 28px;
+
+      border: none;
+      border-radius: 6px;
+
+      background: transparent;
+
+      color: rgba(220, 235, 242, 0.45);
+
+      cursor: pointer;
+    }
+
+    .memo-open-close:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+    }
+
+    .memo-open-content {
+      height: calc(100% - 45px);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: rgba(170, 195, 205, 0.42);
+
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    /* Integrated private memo contents + system settings */
+    .memo-open-content { display:block; padding:28px; overflow:auto; }
+    .memo-files { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; width:100%; }
+    .memo-file { padding:22px; border:1px solid rgba(120,175,205,.12); border-radius:10px; background:rgba(255,255,255,.018); cursor:pointer; transition:.18s ease; }
+    .memo-file:hover { background:rgba(90,145,175,.08); transform:translateY(-2px); }
+    .memo-file-icon { font-size:25px; color:#7fa5b8; margin-bottom:15px; }
+    .memo-file-name { color:#e4edf2; font-size:13px; letter-spacing:1px; }
+    .memo-file-meta { margin-top:7px; color:rgba(160,185,198,.38); font-size:9px; }
+    .text-reader { position:fixed; inset:0; z-index:230; display:flex; align-items:center; justify-content:center; background:rgba(2,6,9,.78); backdrop-filter:blur(12px); opacity:0; visibility:hidden; transition:.18s ease; }
+    .text-reader.show { opacity:1; visibility:visible; }
+    .text-reader-box { width:min(700px,82vw); max-height:75vh; background:#0d151b; border:1px solid rgba(120,175,205,.17); border-radius:12px; overflow:hidden; box-shadow:0 35px 100px rgba(0,0,0,.6); }
+    .text-reader-header { height:45px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; background:#091015; border-bottom:1px solid rgba(255,255,255,.05); }
+    .text-reader-title { color:rgba(230,240,245,.76); font-size:12px; letter-spacing:2px; }
+    .text-reader-close { width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:rgba(220,235,242,.45);cursor:pointer; }
+    .text-reader-close:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .text-reader-content { padding:34px 38px 42px; overflow:auto; max-height:calc(75vh - 45px); color:rgba(225,235,240,.75); font-size:13px; line-height:2.05; white-space:pre-line; }
+    .settings-body { height:calc(100% - 44px); display:flex; background:#10181e; }
+    .settings-sidebar { width:235px; padding:26px 15px; background:#0c1419; border-right:1px solid rgba(255,255,255,.05); }
+    .settings-nav-item { min-height:62px; padding:11px 13px; margin-bottom:5px; display:flex; align-items:center; gap:13px; border-radius:9px; cursor:pointer; color:rgba(220,232,238,.68); }
+    .settings-nav-item:hover,.settings-nav-item.active { background:rgba(90,150,180,.11); color:#edf6fb; }
+    .settings-nav-icon { width:23px; text-align:center; color:#7699ad; }
+    .settings-nav-name { font-size:12px; }
+    .settings-nav-desc { margin-top:4px; font-size:9px; color:rgba(160,185,198,.34); }
+    .settings-content { flex:1; padding:34px 38px; overflow:auto; }
+    .settings-page-title { color:#e4edf2; font-size:20px; letter-spacing:2px; }
+    .settings-page-subtitle { margin-top:8px; color:rgba(160,185,198,.36); font-size:10px; }
+    .settings-card { margin-top:28px; border:1px solid rgba(255,255,255,.05); border-radius:10px; overflow:hidden; }
+    .settings-row { min-height:66px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.04); }
+    .settings-row:last-child { border-bottom:0; }
+    .settings-row-label { color:rgba(225,235,240,.72); font-size:11px; }
+    .settings-row-value { color:rgba(160,185,198,.4); font-size:10px; }
+    .privacy-lock-screen { height:100%; display:flex; align-items:center; justify-content:center; }
+    .privacy-lock-card { width:390px; text-align:center; }
+    .privacy-lock-mark { width:58px;height:58px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(120,175,205,.2);border-radius:50%;color:#83a9bc;background:rgba(90,145,175,.05); }
+    .privacy-lock-title { color:#e5eef3;font-size:18px;letter-spacing:2px; }
+    .privacy-lock-text { margin:10px 0 22px;color:rgba(180,200,210,.45);font-size:10px;line-height:1.8; }
+    .privacy-password { width:100%;height:42px;padding:0 13px;border:1px solid rgba(120,170,195,.14);border-radius:7px;outline:0;background:rgba(3,8,11,.46);color:#e6eff3;font-family:monospace;letter-spacing:1px; }
+    .privacy-password:focus { border-color:rgba(115,175,205,.45); }
+    .privacy-error { height:25px;padding-top:7px;text-align:left;color:rgba(215,110,110,.8);font-size:10px;opacity:0; }
+    .privacy-error.show { opacity:1; }
+    .privacy-actions { display:flex;justify-content:flex-end;gap:9px;margin-top:9px; }
+    .system-action { min-width:78px;height:34px;border-radius:6px;cursor:pointer;font-size:11px; }
+    .system-secondary { border:1px solid rgba(255,255,255,.07);background:transparent;color:rgba(215,225,230,.55); }
+    .system-primary { border:1px solid rgba(105,165,195,.23);background:rgba(85,145,175,.15);color:rgba(230,240,245,.84); }
+    .evidence-list { margin-top:28px; display:grid; gap:12px; }
+    .evidence-file { padding:18px 20px; display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(120,175,205,.09);border-radius:9px;background:rgba(255,255,255,.014);cursor:pointer;transition:.18s ease; }
+    .evidence-file:hover { background:rgba(90,145,175,.07);border-color:rgba(120,175,205,.17); }
+    .evidence-name { color:rgba(232,240,244,.8);font-size:12px; }
+    .evidence-type { margin-top:5px;color:rgba(155,180,192,.34);font-size:9px;letter-spacing:1px; }
+    .evidence-arrow { color:rgba(130,175,198,.45); }
+    .delete-zone { margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:flex-end; }
+    .delete-all { height:36px;padding:0 17px;border:1px solid rgba(190,90,90,.22);border-radius:6px;background:rgba(155,55,55,.08);color:rgba(225,135,135,.75);cursor:pointer; }
+    .delete-all:hover { background:rgba(170,60,60,.15); }
+    .choice-overlay { position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;background:rgba(2,6,9,.72);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:.16s ease; }
+    .choice-overlay.show { opacity:1;visibility:visible; }
+    .choice-box { width:360px;padding:25px;background:#10191f;border:1px solid rgba(125,175,200,.16);border-radius:11px;box-shadow:0 30px 80px rgba(0,0,0,.55); }
+    .choice-title { color:#e7f0f4;font-size:15px;letter-spacing:1px; }
+    .choice-text { margin-top:13px;color:rgba(200,215,223,.55);font-size:11px;line-height:1.8; }
+    .choice-actions { margin-top:23px;display:flex;justify-content:flex-end;gap:9px; }
+
+    /* Chen Yu desktop Echo */
+    .echo-desktop-window{position:absolute;width:min(1040px,88vw);height:min(700px,82vh);left:50%;top:50%;z-index:75;transform:translate(-50%,-50%) scale(.97);background:#fbfbfe;border:1px solid rgba(255,255,255,.22);border-radius:18px;overflow:hidden;box-shadow:0 34px 100px rgba(0,0,0,.48);opacity:0;visibility:hidden;transition:.2s ease;color:#303241}
+    .echo-desktop-window.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+    .echo-d-head{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:1px solid #ececf3}
+    .echo-d-brand{display:flex;align-items:center;gap:11px;font-weight:800}.echo-d-brand img{width:36px;height:36px;object-fit:contain}.echo-d-brand small{display:block;font-size:9px;letter-spacing:2px;color:#aaaeba;margin-top:2px}
+    .echo-account{border:0;background:#f6f4ff;color:#5e5a75;border-radius:18px;padding:9px 14px;cursor:pointer;font-weight:700}.echo-account:hover{background:#efebff}
+    .echo-d-close{border:0;background:#f4f4f7;width:32px;height:32px;border-radius:50%;cursor:pointer;margin-left:8px}
+    .echo-d-body{height:calc(100% - 64px);display:grid;grid-template-columns:300px 1fr}.echo-d-list{background:#fff;border-right:1px solid #ececf3;overflow:auto}.echo-d-list-title{padding:22px 20px 12px;font-size:20px;font-weight:800}.echo-contact{width:100%;border:0;background:#fff;padding:14px 17px;display:grid;grid-template-columns:44px 1fr auto;gap:11px;text-align:left;cursor:pointer;align-items:center}.echo-contact:hover,.echo-contact.active{background:#f7f5ff}.echo-contact-avatar{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#7797c7,#9b7fc3)}.echo-contact-copy{min-width:0}.echo-contact-copy b{display:block}.echo-contact-copy span{display:block;margin-top:4px;font-size:11px;color:#9699a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.echo-contact time{font-size:10px;color:#b0b2bd}.echo-unread{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:#d96b91;color:#fff!important;font-size:10px!important;margin-top:5px!important;font-weight:800}.echo-unread.hidden{display:none}
+    .echo-d-chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fbfbfe}.echo-chat-head{height:70px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid #ececf3;background:#fff}.echo-chat-head h3{margin:0}.echo-chat-head small{display:block;color:#999cab;margin-top:4px}.echo-chat-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:24px;overscroll-behavior:contain}.echo-day{text-align:center;color:#b0b2bc;font-size:11px;margin:10px 0 20px}.echo-msg{display:flex;margin:10px 0}.echo-msg.me{justify-content:flex-end}.echo-bubble{max-width:70%;padding:10px 13px;border-radius:15px;background:#fff;border:1px solid #ececf3;line-height:1.65;font-size:13px}.echo-msg.me .echo-bubble{background:#d9fdd3;border-color:#c9edc3}.echo-msg.system .echo-bubble{max-width:88%;background:#fff8fa;border-color:#f1dce4}.echo-compose{padding:12px 14px;border-top:1px solid #ececf3;background:#fff;display:flex;align-items:center;gap:10px}.echo-compose-input{flex:1;height:42px;border:1px solid #e4e4ec;border-radius:14px;background:#f8f8fb;padding:0 14px;color:#4f5260;font:inherit;font-size:12px;outline:none}.echo-compose-input:focus{border-color:#b9b3ec;background:#fff}.echo-compose-send{height:42px;border:0;border-radius:14px;padding:0 18px;background:#ececf3;color:#a5a7b2;font-weight:700;cursor:not-allowed}.echo-compose-send.ready{cursor:pointer;color:#fff;background:linear-gradient(135deg,#6f8cff,#9b78e7,#e887bb);box-shadow:0 6px 18px rgba(131,111,217,.2)}.echo-compose-send.ready:hover{transform:translateY(-1px)}.echo-compose-hint{position:absolute;right:22px;bottom:66px;color:#9a8fd4;font-size:10px;background:#f7f4ff;border:1px solid #ebe5ff;border-radius:10px;padding:7px 10px;display:none}.echo-compose-hint.show{display:block}.echo-file-card{min-width:245px}.echo-file-name{font-weight:800;color:#4d5362}.echo-file-meta{margin-top:5px;font-size:11px;color:#7f8390}.echo-typing{color:#aaaeba;font-size:11px;padding-left:6px}
+    .echo-trigger-only{display:none!important}.echo-triggered .echo-trigger-only{display:grid!important}.echo-contact-copy .echo-trigger-only{display:none!important}.echo-triggered .echo-contact-copy .echo-trigger-only{display:block!important}.echo-account-menu{position:absolute;right:64px;top:56px;width:230px;background:#fff;border:1px solid #ececf3;border-radius:16px;padding:9px;box-shadow:0 18px 48px rgba(40,42,70,.15);z-index:5;display:none}.echo-account-menu.show{display:block}.echo-account-menu div{padding:10px 12px}.echo-account-menu small{color:#999cab}.echo-account-switch{width:100%;border:0;background:#f7f5ff;color:#6f61d6;border-radius:11px;padding:11px;cursor:pointer;text-align:left;font-weight:700}
+    .echo-modal{position:absolute;inset:0;z-index:8;background:rgba(40,42,55,.28);display:none;align-items:center;justify-content:center}.echo-modal.show{display:flex}.echo-modal-card{width:390px;background:#fff;border-radius:22px;padding:28px;box-shadow:0 25px 70px rgba(40,42,60,.2)}.echo-modal-card h2{margin:0 0 10px}.echo-modal-card p{color:#777b8c;line-height:1.7}.echo-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.echo-modal-actions button{border:0;border-radius:11px;padding:10px 16px;cursor:pointer}.echo-modal-actions .primary{background:linear-gradient(135deg,#6f8cff,#a778f2,#ef8fc2);color:#fff}.echo-badge{position:absolute;margin-left:48px;margin-top:-64px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#df668d;color:#fff;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.25)}.echo-badge.show{display:flex}
+  </style>
+</head>
+
+<body>
+
+  <div class="desktop">
+
+    <div class="clock-area">
+      <div class="clock-time" id="clockTime">08:00</div>
+      <div class="clock-date" id="clockDate"></div>
+    </div>
+
+    <div class="apps-area">
+
+      <div class="app" id="browserIcon">
+        <img src="assets/images/browser.png">
+        <div class="app-name">浏览器</div>
+      </div>
+
+      <div class="app" id="echoIcon">
+        <img src="assets/images/echo.png">
+        <div class="app-name">回声</div><span class="echo-badge" id="echoBadge">1</span>
+      </div>
+
+      <div class="app files" id="filesIcon">
+        <img src="assets/images/files.png">
+        <div class="app-name">文件</div>
+      </div>
+
+    </div>
+
+    <div class="system-menu" id="systemMenu">
+
+      <div class="profile">
+        <div class="profile-name">陈屿</div>
+        <div class="profile-type">LOCAL USER</div>
+      </div>
+
+      <div class="menu-section">
+
+        <div class="menu-section-title">最近使用</div>
+
+        <div class="menu-item" id="menuBrowser">
+          <span>◌</span>
+          浏览器
+        </div>
+
+        <div class="menu-item" id="menuEcho">
+          <span>)))</span>
+          回声
+        </div>
+
+        <div class="menu-item" id="menuFiles">
+          <span>▱</span>
+          文件
+        </div>
+
+      </div>
+
+      <div class="menu-section">
+
+        <div class="menu-section-title">系统</div>
+
+        <div class="menu-item" id="settingsButton">
+          <span>⚙</span>
+          系统设置
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="window" id="filesWindow">
+
+      <div class="window-header">
+
+        <div class="window-title">文件</div>
+
+        <div class="close-button">✕</div>
+
+      </div>
+
+      <div class="file-manager">
+
+        <div class="file-sidebar">
+
+          <div class="sidebar-title">快速访问</div>
+
+          <div class="sidebar-item active" data-folder="home">
+            <span class="sidebar-symbol">◇</span>
+            文件
+          </div>
+
+          <div class="sidebar-item" data-folder="documents">
+            <span class="sidebar-symbol">▱</span>
+            文档
+          </div>
+
+          <div class="sidebar-item" data-folder="photos">
+            <span class="sidebar-symbol">▧</span>
+            图片
+          </div>
+
+          <div class="sidebar-item" data-folder="downloads">
+            <span class="sidebar-symbol">⇣</span>
+            下载
+          </div>
+
+          <div class="sidebar-item" data-folder="projects">
+            <span class="sidebar-symbol">⌘</span>
+            项目
+          </div>
+
+          <div class="storage-info">
+
+            <div class="storage-user">
+              陈屿
+            </div>
+
+            <div class="storage-label">
+              本地存储
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="file-main" id="fileMain"></div>
+
+      </div>
+
+    </div>
+
+    <div class="window" id="settingsWindow">
+      <div class="window-header">
+        <div class="window-title">系统设置</div>
+        <div class="close-button">✕</div>
+      </div>
+      <div class="settings-body">
+        <div class="settings-sidebar">
+          <div class="sidebar-title">系统设置</div>
+          <div class="settings-nav-item active" data-setting="general"><span class="settings-nav-icon">◇</span><div><div class="settings-nav-name">通用</div><div class="settings-nav-desc">设备与系统选项</div></div></div>
+          <div class="settings-nav-item" data-setting="datetime"><span class="settings-nav-icon">◷</span><div><div class="settings-nav-name">日期与时间</div><div class="settings-nav-desc">时间与时区</div></div></div>
+          <div class="settings-nav-item" data-setting="language"><span class="settings-nav-icon">文</span><div><div class="settings-nav-name">语言与地区</div><div class="settings-nav-desc">显示语言与地区格式</div></div></div>
+          <div class="settings-nav-item" data-setting="privacy"><span class="settings-nav-icon">◆</span><div><div class="settings-nav-name">隐藏数据</div><div class="settings-nav-desc">受保护的本地数据</div></div></div>
+        </div>
+        <div class="settings-content" id="settingsContent"></div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+
+      <div class="system-button" id="systemButton">
+        <div class="system-symbol"></div>
+      </div>
+
+      <div class="status-area">
+        <div class="status-item">◔</div>
+        <div class="status-item">◖</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="photo-viewer" id="photoViewer">
+
+    <div class="viewer-box">
+
+      <div class="viewer-header">
+
+        <div class="viewer-name" id="viewerName"></div>
+
+        <div class="viewer-buttons">
+
+          <div class="viewer-button" id="infoButton" title="文件信息">
+            ⓘ
+          </div>
+
+          <div class="viewer-button" id="viewerClose">
+            ✕
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="viewer-content">
+
+        <img id="viewerImage" src="">
+
+      </div>
+
+      <div class="info-panel" id="infoPanel">
+
+        <div class="info-title">
+          文件信息
+        </div>
+
+        <div class="info-file-name" id="infoFileName"></div>
+
+        <div class="info-block">
+
+          <div class="info-label">
+            拍摄时间
+          </div>
+
+          <div class="info-value" id="infoTime"></div>
+
+        </div>
+
+        <div class="info-block">
+
+          <div class="info-label">
+            拍摄地点
+          </div>
+
+          <div class="info-value" id="infoLocation"></div>
+
+        </div>
+
+        <div class="info-block">
+
+          <div class="info-label">
+            尺寸
+          </div>
+
+          <div class="info-value" id="infoSize"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="error-dialog" id="errorDialog">
+
+    <div class="error-box">
+
+      <div class="error-title">
+        无法打开文件
+      </div>
+
+      <div class="error-text">
+        当前系统未安装用于打开此文件的应用。
+      </div>
+
+      <div class="error-actions">
+
+        <button class="error-ok" id="errorOK">
+          确定
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="memo-lock-overlay" id="memoLockOverlay">
+
+    <div class="memo-lock-box">
+
+      <div class="memo-lock-header">
+
+        <div>
+
+          <div class="memo-lock-small">
+            受保护的文件
+          </div>
+
+          <div class="memo-lock-title">
+            私人备忘
+          </div>
+
+        </div>
+
+        <button class="memo-lock-close" id="memoLockClose">
+          ✕
+        </button>
+
+      </div>
+
+      <div class="memo-lock-divider"></div>
+
+      <div class="memo-lock-symbol">
+        <div class="memo-lock-body">◆</div>
+      </div>
+
+      <div class="memo-lock-description">
+        此文件受密码保护。
+      </div>
+
+      <div class="memo-hint">
+        <span>提示</span>
+        我是谁？
+      </div>
+
+      <input
+        type="password"
+        id="memoPassword"
+        class="memo-password"
+        placeholder="输入密码"
+        autocomplete="off"
+      >
+
+      <div class="memo-error" id="memoError">
+        密码错误
+      </div>
+
+      <div class="memo-actions">
+
+        <button class="memo-button memo-cancel" id="memoCancel">
+          取消
+        </button>
+
+        <button class="memo-button memo-unlock" id="memoUnlock">
+          解锁
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="memo-open-overlay" id="memoOpenOverlay">
+
+    <div class="memo-open-box">
+
+      <div class="memo-open-header">
+
+        <div class="memo-open-title">
+          私人备忘
+        </div>
+
+        <button class="memo-open-close" id="memoOpenClose">
+          ✕
+        </button>
+
+      </div>
+
+      <div class="memo-open-content">
+        <div class="memo-files">
+          <div class="memo-file" onclick="openMemoText('letter')">
+            <div class="memo-file-icon">▱</div>
+            <div class="memo-file-name">0617.txt</div>
+            <div class="memo-file-meta">文本文件 · 2023/06/17</div>
+          </div>
+          <div class="memo-file" onclick="openMemoText('null')">
+            <div class="memo-file-icon">▱</div>
+            <div class="memo-file-name">NULL.txt</div>
+            <div class="memo-file-meta">文本文件 · 2024/07/20</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="text-reader" id="textReader"><div class="text-reader-box"><div class="text-reader-header"><div class="text-reader-title" id="textReaderTitle"></div><button class="text-reader-close" id="textReaderClose">✕</button></div><div class="text-reader-content" id="textReaderContent"></div></div></div>
+
+  <div class="choice-overlay" id="choiceOverlay"><div class="choice-box"><div class="choice-title" id="choiceTitle"></div><div class="choice-text" id="choiceText"></div><div class="choice-actions"><button class="system-action system-secondary" id="choiceCancel">再想想</button><button class="system-action system-primary" id="choiceConfirm">上传</button></div></div></div>
+
+
+  <div class="echo-desktop-window" id="echoDesktopWindow">
+    <div class="echo-d-head"><div class="echo-d-brand"><img src="assets/images/echo.png"><div>回声<small>ECHO</small></div></div><div style="display:flex;align-items:center"><button class="echo-account" id="echoAccountButton">陈屿　⌄</button><button class="echo-d-close" id="echoDesktopClose">✕</button></div></div>
+    <div class="echo-account-menu" id="echoAccountMenu"><div><b>陈屿</b><br><small>@chenyu · 当前账号</small></div><button class="echo-account-switch echo-trigger-only" id="hiddenAccountSwitch">切换隐藏账号</button></div>
+    <div class="echo-d-body"><div class="echo-d-list"><div class="echo-d-list-title">消息</div>
+      <button class="echo-contact active" data-echo-chat="wan"><span class="echo-contact-avatar">婉</span><span class="echo-contact-copy"><b>婉婉</b><span>我还是觉得很不真实</span></span><time>2024/07/23</time></button>
+      <button class="echo-contact" data-echo-chat="mumian"><span class="echo-contact-avatar">沐</span><span class="echo-contact-copy"><b>木棉</b><span>林沐，你到底去哪了？</span></span><time>2024/07/20</time></button>
+      <button class="echo-contact echo-trigger-only" data-echo-chat="null"><span class="echo-contact-avatar">N</span><span class="echo-contact-copy"><b>NULL</b><span>你都查到这里了吗？</span><span class="echo-unread" data-unread-for="null">1</span></span><time>刚刚</time></button>
+      <button class="echo-contact" data-echo-chat="transfer"><span class="echo-contact-avatar">⇄</span><span class="echo-contact-copy"><b>回声传输助手</b><span class="echo-normal-transfer">文件传输与系统通知</span><span class="echo-trigger-only">您的账户因为异常行为被停用</span><span class="echo-unread hidden" data-unread-for="transfer">1</span></span><time>刚刚</time></button>
+      <button class="echo-contact" data-echo-chat="project"><span class="echo-contact-avatar">组</span><span class="echo-contact-copy"><b>项目组-客户端</b><span>明早十点同步一下版本</span></span><time>昨天</time></button>
+    </div><div class="echo-d-chat"><div class="echo-chat-head"><div><h3 id="echoChatName">木棉</h3><small id="echoChatSub">@mumian_47</small></div></div><div class="echo-chat-scroll" id="echoChatContent"></div><div class="echo-compose-hint" id="echoComposeHint">NULL.txt 已读 · 有一份东西可以交还给她</div><div class="echo-compose"><input class="echo-compose-input" id="echoComposeInput" placeholder="发送消息…" autocomplete="off"><button class="echo-compose-send" id="echoComposeSend">发送</button></div></div></div>
+    <div class="echo-modal" id="echoSwitchConfirm"><div class="echo-modal-card"><h2>切换账号</h2><p>是否切换至您的隐藏账号？</p><div class="echo-modal-actions"><button id="echoSwitchCancel">取消</button><button class="primary" id="echoSwitchOk">确认切换</button></div></div></div>
+    <div class="echo-modal" id="echoDisabledModal"><div class="echo-modal-card"><h2>该账号已被停用</h2><p>由于账号存在异常行为，该账号目前无法正常使用。</p><div class="echo-modal-actions"><button class="primary" id="echoDisabledClose">关闭</button></div></div></div>
+  </div>
+  <script>
+    const browserIcon =
+      document.getElementById("browserIcon");
+
+    const echoIcon =
+      document.getElementById("echoIcon");
+
+    const filesIcon =
+      document.getElementById("filesIcon");
+
+    const filesWindow =
+      document.getElementById("filesWindow");
+
+    const settingsWindow =
+      document.getElementById("settingsWindow");
+
+    const systemButton =
+      document.getElementById("systemButton");
+
+    const systemMenu =
+      document.getElementById("systemMenu");
+
+    const settingsButton =
+      document.getElementById("settingsButton");
+
+    const menuBrowser =
+      document.getElementById("menuBrowser");
+
+    const menuEcho =
+      document.getElementById("menuEcho");
+
+    const menuFiles =
+      document.getElementById("menuFiles");
+
+    const fileMain =
+      document.getElementById("fileMain");
+
+    const photoViewer =
+      document.getElementById("photoViewer");
+
+    const viewerImage =
+      document.getElementById("viewerImage");
+
+    const viewerName =
+      document.getElementById("viewerName");
+
+    const infoPanel =
+      document.getElementById("infoPanel");
+
+    const infoButton =
+      document.getElementById("infoButton");
+
+    const viewerClose =
+      document.getElementById("viewerClose");
+
+    const errorDialog =
+      document.getElementById("errorDialog");
+
+    const errorOK =
+      document.getElementById("errorOK");
+
+    const memoLockOverlay =
+      document.getElementById("memoLockOverlay");
+
+    const memoLockClose =
+      document.getElementById("memoLockClose");
+
+    const memoCancel =
+      document.getElementById("memoCancel");
+
+    const memoUnlock =
+      document.getElementById("memoUnlock");
+
+    const memoPassword =
+      document.getElementById("memoPassword");
+
+    const memoError =
+      document.getElementById("memoError");
+
+    const memoOpenOverlay =
+      document.getElementById("memoOpenOverlay");
+
+    const memoOpenClose =
+      document.getElementById("memoOpenClose");
+
+
+    const photos = {
+
+      graduation: {
+        file: "IMG_1847.png",
+        src: "assets/images/graduation.png",
+        date: "2018年06月18日",
+        time: "12:34",
+        location: "江渡第一中学",
+        size: "1536 × 1024"
+      },
+
+      sunrise: {
+        file: "IMG_2914.png",
+        src: "assets/images/sunrise.png",
+        date: "2023年06月17日",
+        time: "05:20",
+        location: "白榆桥",
+        size: "1536 × 1024"
+      },
+
+      overtime: {
+        file: "IMG_6032.png",
+        src: "assets/images/overtime.png",
+        date: "2026年03月12日",
+        time: "23:18",
+        location: "江渡",
+        size: "1536 × 1024"
+      }
+
+    };
+
+
+    browserIcon.onclick = () => {
+      window.location.href = "jiangduluntan.html";
+    };
+
+
+    echoIcon.onclick = () => { openChenYuEcho(); };
+
+
+    menuBrowser.onclick = () => {
+      window.location.href = "jiangduluntan.html";
+    };
+
+
+    menuEcho.onclick = () => { systemMenu.classList.remove("show"); openChenYuEcho(); };
+
+
+    function openWindow(windowElement) {
+
+      document
+        .querySelectorAll(".window")
+        .forEach(w => {
+          w.classList.remove("show");
+        });
+
+      windowElement.classList.add("show");
+
+      systemMenu.classList.remove("show");
+
+    }
+
+
+    filesIcon.onclick = () => {
+
+      openWindow(filesWindow);
+
+      showFolder("home");
+    showSetting("general");
+
+    };
+
+
+    menuFiles.onclick = () => {
+
+      openWindow(filesWindow);
+
+      showFolder("home");
+    showSetting("general");
+
+    };
+
+
+    settingsButton.onclick = () => {
+      openWindow(settingsWindow);
+      showSetting("general");
+    };
+
+
+    document
+      .querySelectorAll(".close-button")
+      .forEach(button => {
+
+        button.onclick = () => {
+
+          button
+            .closest(".window")
+            .classList
+            .remove("show");
+
+        };
+
+      });
+
+
+    systemButton.onclick = event => {
+
+      event.stopPropagation();
+
+      systemMenu
+        .classList
+        .toggle("show");
+
+    };
+
+
+    systemMenu.onclick = event => {
+      event.stopPropagation();
+    };
+
+
+    document.onclick = () => {
+      systemMenu.classList.remove("show");
+    };
+
+
+    function setActiveSidebar(folder) {
+
+      document
+        .querySelectorAll(".sidebar-item")
+        .forEach(item => {
+
+          item.classList.toggle(
+            "active",
+            item.dataset.folder === folder
+          );
+
+        });
+
+    }
+
+
+    document
+      .querySelectorAll(".sidebar-item")
+      .forEach(item => {
+
+        item.onclick = () => {
+
+          showFolder(
+            item.dataset.folder
+          );
+
+        };
+
+      });
+
+
+    function showFolder(folder) {
+
+      setActiveSidebar(folder);
+
+      if (folder === "home") {
+
+        fileMain.innerHTML = `
+          <div class="folder-header">
+            <div class="folder-name">文件</div>
+            <div class="folder-count">4 个项目</div>
+          </div>
+
+          <div class="home-folders">
+
+            <div class="folder-card" onclick="showFolder('documents')">
+              <div class="folder-shape"></div>
+              <div class="folder-card-name">文档</div>
+            </div>
+
+            <div class="folder-card" onclick="showFolder('photos')">
+              <div class="folder-shape"></div>
+              <div class="folder-card-name">图片</div>
+            </div>
+
+            <div class="folder-card" onclick="showFolder('downloads')">
+              <div class="folder-shape"></div>
+              <div class="folder-card-name">下载</div>
+            </div>
+
+            <div class="folder-card" onclick="showFolder('projects')">
+              <div class="folder-shape"></div>
+              <div class="folder-card-name">项目</div>
+            </div>
+
+          </div>
+        `;
+
+      }
+
+
+      if (folder === "documents") {
+
+        fileMain.innerHTML = `
+          <div class="folder-header">
+            <div class="folder-name">文档</div>
+            <div class="folder-count">8 个项目</div>
+          </div>
+
+          <table class="file-table">
+
+            <thead>
+
+              <tr>
+                <th>名称</th>
+                <th>类型</th>
+                <th>修改日期</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">项目进度汇报_0422.pptx</td>
+                <td class="file-type">PPTX</td>
+                <td>2026/04/22</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">需求整理_v3.docx</td>
+                <td class="file-type">DOCX</td>
+                <td>2026/05/08</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">周会记录_0612.docx</td>
+                <td class="file-type">DOCX</td>
+                <td>2026/06/12</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">技术分享.pdf</td>
+                <td class="file-type">PDF</td>
+                <td>2026/03/19</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">陈屿_简历_2026.pdf</td>
+                <td class="file-type">PDF</td>
+                <td>2026/02/07</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">软件工程课程设计.pdf</td>
+                <td class="file-type">PDF</td>
+                <td>2023/11/26</td>
+              </tr>
+
+              <tr class="file-row" onclick="showFileError()">
+                <td class="file-name-cell">毕业答辩.pptx</td>
+                <td class="file-type">PPTX</td>
+                <td>2024/05/14</td>
+              </tr>
+
+              <tr class="file-row protected-file-row" onclick="openPrivateMemo()">
+
+                <td class="file-name-cell">
+                  <span class="lock-icon">◆</span>
+                  私人备忘
+                </td>
+
+                <td class="protected-type">
+                  受保护文件
+                </td>
+
+                <td class="protected-date">
+                  2024/07/20
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+        `;
+
+      }
+
+
+      if (folder === "downloads") {
+
+        fileMain.innerHTML = `
+          <div class="folder-header">
+            <div class="folder-name">下载</div>
+            <div class="folder-count">6 个项目</div>
+          </div>
+
+          ${createTable([
+            ["VSCode.dmg", "DMG", "2026/01/14"],
+            ["jdk-21.dmg", "DMG", "2026/01/14"],
+            ["开发文档.pdf", "PDF", "2026/03/02"],
+            ["会议资料.pdf", "PDF", "2026/05/21"],
+            ["schedule.pdf", "PDF", "2026/06/04"],
+            ["image_2026.png", "PNG", "2026/06/17"]
+          ])}
+        `;
+
+      }
+
+
+      if (folder === "projects") {
+
+        fileMain.innerHTML = `
+          <div class="folder-header">
+            <div class="folder-name">项目</div>
+            <div class="folder-count">6 个项目</div>
+          </div>
+
+          ${createTable([
+            ["Main.java", "JAVA", "2026/02/17"],
+            ["FileReader.java", "JAVA", "2026/02/17"],
+            ["UserService.java", "JAVA", "2025/11/08"],
+            ["Database.java", "JAVA", "2025/09/22"],
+            ["config.json", "JSON", "2026/02/17"],
+            ["README.md", "MD", "2026/02/16"]
+          ])}
+        `;
+
+      }
+
+
+      if (folder === "photos") {
+
+        fileMain.innerHTML = `
+          <div class="folder-header">
+            <div class="folder-name">图片</div>
+            <div class="folder-count">3 个项目</div>
+          </div>
+
+          <div class="photos-grid">
+
+            ${photoCard("graduation")}
+
+            ${photoCard("sunrise")}
+
+            ${photoCard("overtime")}
+
+          </div>
+        `;
+
+      }
+
+    }
+
+
+    function createTable(files) {
+
+      let rows = "";
+
+      files.forEach(file => {
+
+        rows += `
+          <tr
+            class="file-row"
+            onclick="showFileError()"
+          >
+
+            <td class="file-name-cell">
+              ${file[0]}
+            </td>
+
+            <td class="file-type">
+              ${file[1]}
+            </td>
+
+            <td>
+              ${file[2]}
+            </td>
+
+          </tr>
+        `;
+
+      });
+
+
+      return `
+        <table class="file-table">
+
+          <thead>
+
+            <tr>
+              <th>名称</th>
+              <th>类型</th>
+              <th>修改日期</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+            ${rows}
+          </tbody>
+
+        </table>
+      `;
+
+    }
+
+
+    function photoCard(key) {
+
+      const photo =
+        photos[key];
+
+      return `
+        <div
+          class="photo-card"
+          onclick="openPhoto('${key}')"
+        >
+
+          <img
+            class="photo-thumb"
+            src="${photo.src}"
+          >
+
+          <div class="photo-file-name">
+            ${photo.file}
+          </div>
+
+          <div class="photo-date">
+            ${photo.date}
+          </div>
+
+        </div>
+      `;
+
+    }
+
+
+    function openPhoto(key) {
+
+      const photo =
+        photos[key];
+
+      viewerImage.src =
+        photo.src;
+
+      viewerName.textContent =
+        photo.file;
+
+      document
+        .getElementById("infoFileName")
+        .textContent =
+        photo.file;
+
+      document
+        .getElementById("infoTime")
+        .innerHTML =
+        `${photo.date}<br>${photo.time}`;
+
+      document
+        .getElementById("infoLocation")
+        .textContent =
+        photo.location;
+
+      document
+        .getElementById("infoSize")
+        .textContent =
+        photo.size;
+
+      infoPanel
+        .classList
+        .remove("show");
+
+      photoViewer
+        .classList
+        .add("show");
+
+    }
+
+
+    infoButton.onclick = () => {
+
+      infoPanel
+        .classList
+        .toggle("show");
+
+    };
+
+
+    viewerClose.onclick = () => {
+
+      photoViewer
+        .classList
+        .remove("show");
+
+      infoPanel
+        .classList
+        .remove("show");
+
+    };
+
+
+    function showFileError() {
+
+      errorDialog
+        .classList
+        .add("show");
+
+    }
+
+
+    errorOK.onclick = () => {
+
+      errorDialog
+        .classList
+        .remove("show");
+
+    };
+
+
+    function openPrivateMemo() {
+
+      memoPassword.value = "";
+
+      memoPassword.classList.remove("wrong");
+
+      memoError.classList.remove("show");
+
+      memoLockOverlay.classList.add("show");
+
+      setTimeout(() => {
+        memoPassword.focus();
+      }, 120);
+
+    }
+
+
+    function closePrivateMemoLock() {
+
+      memoLockOverlay.classList.remove("show");
+
+      memoPassword.value = "";
+
+      memoPassword.classList.remove("wrong");
+
+      memoError.classList.remove("show");
+
+    }
+
+
+    memoLockClose.onclick =
+      closePrivateMemoLock;
+
+
+    memoCancel.onclick =
+      closePrivateMemoLock;
+
+
+    memoUnlock.onclick = () => {
+
+      const password =
+        memoPassword.value.trim();
+
+      if (
+        password.toUpperCase() === "NULL"
+      ) {
+
+        memoLockOverlay
+          .classList
+          .remove("show");
+
+        memoPassword.value = "";
+
+        memoError
+          .classList
+          .remove("show");
+
+        memoPassword
+          .classList
+          .remove("wrong");
+
+        memoOpenOverlay
+          .classList
+          .add("show");
+
+      } else {
+
+        memoError
+          .classList
+          .add("show");
+
+        memoPassword
+          .classList
+          .add("wrong");
+
+        memoPassword.select();
+
+      }
+
+    };
+
+
+    memoPassword.addEventListener(
+      "keydown",
+      event => {
+
+        if (event.key === "Enter") {
+          memoUnlock.click();
+        }
+
+      }
+    );
+
+
+    memoPassword.addEventListener(
+      "input",
+      () => {
+
+        memoError
+          .classList
+          .remove("show");
+
+        memoPassword
+          .classList
+          .remove("wrong");
+
+      }
+    );
+
+
+    memoOpenClose.onclick = () => {
+
+      memoOpenOverlay
+        .classList
+        .remove("show");
+
+    };
+
+
+    const settingsContent = document.getElementById("settingsContent");
+    const textReader = document.getElementById("textReader");
+    const textReaderTitle = document.getElementById("textReaderTitle");
+    const textReaderContent = document.getElementById("textReaderContent");
+    const textReaderClose = document.getElementById("textReaderClose");
+    const choiceOverlay = document.getElementById("choiceOverlay");
+    const choiceTitle = document.getElementById("choiceTitle");
+    const choiceText = document.getElementById("choiceText");
+    const choiceCancel = document.getElementById("choiceCancel");
+    const choiceConfirm = document.getElementById("choiceConfirm");
+    let privacyUnlocked = false;
+    let choiceTarget = "";
+
+    function openMemoText(type) {
+      if (type === "letter") {
+        textReaderTitle.textContent = "0617.txt";
+        textReaderContent.textContent = `2023.06.17
+
+今天和她去了白榆桥。
+
+她一直说，为了看一次日出起这么早很亏。
+
+可太阳出来的时候，她又比谁都开心。
+
+她抱了我一下，然后拉着我沿着桥一直跑。
+
+我本来准备了很多话。
+
+最后一句也没说出来。
+
+我想，我是真的爱上她了。`;
+      } else {
+        textReaderTitle.textContent = "NULL.txt";
+        textReaderContent.textContent = `NULL
+
+我爱她。
+
+所以那时候，我一直告诉自己，我做的一切都是为了保护她。
+
+7月18日，我已经知道了她的计划。
+
+我偷偷登录了她的账号，把她留下的调查资料、记录和帖子全部转移到了自己的电脑里，然后删除了她那边的副本。
+
+我以为，只要那些东西不再留在她手里，她就不会再继续查下去。
+
+可第二天，她还是出门了。
+
+7月19日，我担心她真的会去做什么危险的事，所以从楼下一直跟着她。
+
+直到那时我才确定——她真的准备去栖川科技。
+
+我拦住了她。
+
+我告诉她，别再查了。
+
+我告诉她，去一个没人认识她的城市，换一个名字，重新开始。
+
+我甚至告诉她：“栖川科技不是你惹得起的。”
+
+她很生气。
+
+她问我为什么知道她要去哪，为什么能登录她的账号，又凭什么替她删除那些东西。
+
+我没有办法回答。
+
+因为直到那个时候，我才意识到——
+
+我口口声声说是在保护她，可我做的，却一直是在替她做决定。
+
+最后，她还是离开了江渡。
+
+两年来，我无数次想过，如果那天我没有跟着她，没有拦住她，没有自以为是地告诉她应该怎么活，也许后来的一切都会不一样。
+
+是我把她逼走的。
+
+我做过很多我以为是“为了她好”的事。
+
+可保护一个人，和替一个人决定，从来都不是一回事。
+
+如果你已经看到这里，那么你应该已经知道当年发生了什么。
+
+我留下的最后三份材料，都在：
+
+「我的电脑（左下角）-系统设置-隐藏数据」
+
+那里的密码是：
+
+linmudechengguo
+
+林沐的成果。
+
+那里有三种可以上传的版本：
+
+「全部证据」
+「去除“我”的部分」
+「仅栖川科技」
+
+你也可以把它们全部删除。
+
+公开全部真相，隐去我的存在，只留下栖川科技的罪证，或者让这一切永远消失……
+
+我已经替她做过一次选择了。
+
+所以这一次，由你来决定。
+
+又或者……
+
+你愿意把选择的权利，重新交还给那个本就应该拥有它的人。`;
+      }
+      if (type === "null") {
+        localStorage.setItem("null_confession_read", "1");
+        updateEchoComposer();
+      }
+      textReader.classList.add("show");
+    }
+
+    textReaderClose.onclick = () => textReader.classList.remove("show");
+
+    document.querySelectorAll(".settings-nav-item").forEach(item => {
+      item.onclick = () => showSetting(item.dataset.setting);
+    });
+
+    function activateSetting(name) {
+      document.querySelectorAll(".settings-nav-item").forEach(item => item.classList.toggle("active", item.dataset.setting === name));
+    }
+
+    function showSetting(name) {
+      activateSetting(name);
+      if (name === "general") {
+        settingsContent.innerHTML = `<div class="settings-page-title">通用</div><div class="settings-page-subtitle">设备与系统选项</div><div class="settings-card"><div class="settings-row"><div class="settings-row-label">设备名称</div><div class="settings-row-value">CHEN-YU-PC</div></div><div class="settings-row"><div class="settings-row-label">系统版本</div><div class="settings-row-value">EchoOS 6.4</div></div><div class="settings-row"><div class="settings-row-label">启动选项</div><div class="settings-row-value">标准</div></div></div>`;
+      }
+      if (name === "datetime") {
+        settingsContent.innerHTML = `<div class="settings-page-title">日期与时间</div><div class="settings-page-subtitle">时间、日期与时区</div><div class="settings-card"><div class="settings-row"><div class="settings-row-label">自动设置时间</div><div class="settings-row-value">开启</div></div><div class="settings-row"><div class="settings-row-label">时区</div><div class="settings-row-value">UTC+10:00</div></div><div class="settings-row"><div class="settings-row-label">时间格式</div><div class="settings-row-value">24 小时</div></div></div>`;
+      }
+      if (name === "language") {
+        settingsContent.innerHTML = `<div class="settings-page-title">语言与地区</div><div class="settings-page-subtitle">显示语言与地区格式</div><div class="settings-card"><div class="settings-row"><div class="settings-row-label">显示语言</div><div class="settings-row-value">简体中文</div></div><div class="settings-row"><div class="settings-row-label">地区</div><div class="settings-row-value">中国</div></div><div class="settings-row"><div class="settings-row-label">日期格式</div><div class="settings-row-value">YYYY/MM/DD</div></div></div>`;
+      }
+      if (name === "privacy") {
+        privacyUnlocked ? showEvidenceFiles() : showPrivacyLock();
+      }
+    }
+
+    function showPrivacyLock() {
+      settingsContent.innerHTML = `<div class="privacy-lock-screen"><div class="privacy-lock-card"><div class="privacy-lock-mark">◆</div><div class="privacy-lock-title">数据与隐私</div><div class="privacy-lock-text">此区域包含受保护的本地数据。<br>请输入访问密码。</div><input class="privacy-password" id="privacyPassword" type="password" placeholder="输入密码" autocomplete="off"><div class="privacy-error" id="privacyError">密码错误</div><div class="privacy-actions"><button class="system-action system-secondary" onclick="showSetting('general')">取消</button><button class="system-action system-primary" id="privacyUnlock">继续</button></div></div></div>`;
+      const input = document.getElementById("privacyPassword");
+      const unlock = document.getElementById("privacyUnlock");
+      const error = document.getElementById("privacyError");
+      const check = () => {
+        if (input.value.trim() === "linmudechengguo") { privacyUnlocked = true; showEvidenceFiles(); }
+        else { error.classList.add("show"); input.select(); }
+      };
+      unlock.onclick = check;
+      input.onkeydown = e => { if (e.key === "Enter") check(); };
+      input.oninput = () => error.classList.remove("show");
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function showEvidenceFiles() {
+      settingsContent.innerHTML = `<div class="settings-page-title">数据与隐私</div><div class="settings-page-subtitle">受保护的本地数据</div><div class="evidence-list"><div class="evidence-file" onclick="openEvidenceChoice('全部证据','end2.html')"><div><div class="evidence-name">全部证据</div><div class="evidence-type">受保护文件</div></div><div class="evidence-arrow">›</div></div><div class="evidence-file" onclick="openEvidenceChoice('去除“我”的部分','end3.html')"><div><div class="evidence-name">去除“我”的部分</div><div class="evidence-type">受保护文件</div></div><div class="evidence-arrow">›</div></div><div class="evidence-file" onclick="openEvidenceChoice('仅栖川科技','end4.html')"><div><div class="evidence-name">仅栖川科技</div><div class="evidence-type">受保护文件</div></div><div class="evidence-arrow">›</div></div></div><div class="delete-zone"><button class="delete-all" onclick="openDeleteChoice()">全部删除</button></div>`;
+    }
+
+    function openEvidenceChoice(name, target) {
+      choiceTarget = target; choiceTitle.textContent = name; choiceText.textContent = "是否上传此文件？"; choiceCancel.textContent = "再想想"; choiceConfirm.textContent = "上传"; choiceConfirm.className = "system-action system-primary"; choiceOverlay.classList.add("show");
+    }
+
+    function openDeleteChoice() {
+      choiceTarget = "end5.html"; choiceTitle.textContent = "删除全部证据？"; choiceText.textContent = "此操作无法撤销。"; choiceCancel.textContent = "取消"; choiceConfirm.textContent = "确认删除"; choiceConfirm.className = "system-action delete-all"; choiceOverlay.classList.add("show");
+    }
+
+    choiceCancel.onclick = () => choiceOverlay.classList.remove("show");
+    choiceConfirm.onclick = () => { if (choiceTarget) window.location.href = choiceTarget; };
+
+    function updateClock() {
+
+      const now =
+        new Date();
+
+      const hours =
+        String(now.getHours())
+        .padStart(2, "0");
+
+      const minutes =
+        String(now.getMinutes())
+        .padStart(2, "0");
+
+      const year =
+        now.getFullYear();
+
+      const month =
+        String(now.getMonth() + 1)
+        .padStart(2, "0");
+
+      const day =
+        String(now.getDate())
+        .padStart(2, "0");
+
+      const weekdays = [
+        "星期日",
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六"
+      ];
+
+      document
+        .getElementById("clockTime")
+        .textContent =
+        `${hours}:${minutes}`;
+
+      document
+        .getElementById("clockDate")
+        .textContent =
+        `${year}年${month}月${day}日 ${weekdays[now.getDay()]}`;
+
+    }
+
+
+
+    const echoDesktopWindow = document.getElementById("echoDesktopWindow");
+    const echoDesktopClose = document.getElementById("echoDesktopClose");
+    const echoAccountButton = document.getElementById("echoAccountButton");
+    const echoAccountMenu = document.getElementById("echoAccountMenu");
+    const hiddenAccountSwitch = document.getElementById("hiddenAccountSwitch");
+    const echoSwitchConfirm = document.getElementById("echoSwitchConfirm");
+    const echoSwitchCancel = document.getElementById("echoSwitchCancel");
+    const echoSwitchOk = document.getElementById("echoSwitchOk");
+    const echoDisabledModal = document.getElementById("echoDisabledModal");
+    const echoDisabledClose = document.getElementById("echoDisabledClose");
+    const echoBadge = document.getElementById("echoBadge");
+    const echoChatName = document.getElementById("echoChatName");
+    const echoChatSub = document.getElementById("echoChatSub");
+    const echoChatContent = document.getElementById("echoChatContent");
+    const echoComposeInput = document.getElementById("echoComposeInput");
+    const echoComposeSend = document.getElementById("echoComposeSend");
+    const echoComposeHint = document.getElementById("echoComposeHint");
+    let currentEchoChat = "wan";
+    let echoReplyTimer = null;
+
+    const echoChats = {
+      mumian: {
+        name: "木棉",
+        sub: "@mumian_47",
+        html: `
+          <div class="echo-day">2024年7月16日</div>
+          <div class="echo-msg"><div class="echo-bubble">还没睡？</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">在写东西<br>你呢</div></div>
+          <div class="echo-msg"><div class="echo-bubble">看之前跟你说的那些资料</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">回声那个？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">嗯</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">还在查啊</div></div>
+          <div class="echo-msg"><div class="echo-bubble">有点东西<br>但还不够</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">你最近全在弄这个</div></div>
+          <div class="echo-msg"><div class="echo-bubble">因为越看越奇怪</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">别把自己搞太累</div></div>
+          <div class="echo-msg"><div class="echo-bubble">知道啦</div></div>
+          <div class="echo-day">2024年7月17日</div>
+          <div class="echo-msg me"><div class="echo-bubble">今天还在查回声？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">嗯</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">昨天那些还不够？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">不够<br>我看到的东西都是处理过的</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">你还想找原始的？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">想确认一下</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">我觉得别碰</div></div>
+          <div class="echo-msg"><div class="echo-bubble">怎么你也这么说</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">还有谁这么说？？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">没事<br>我会保护自己的</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">好吧，注意安全</div></div>
+          <div class="echo-day">2024年7月18日</div>
+          <div class="echo-msg me"><div class="echo-bubble">明天有空吗</div></div>
+          <div class="echo-msg"><div class="echo-bubble">没空<br>有点事</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">行吧<br>那周末呢</div></div>
+          <div class="echo-msg"><div class="echo-bubble">周末再说哈哈</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">又放我鸽子</div></div>
+          <div class="echo-msg"><div class="echo-bubble">下次请你吃饭</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">截图了</div></div>
+          <div class="echo-day">2024年7月19日</div>
+          <div class="echo-msg me"><div class="echo-bubble">事情办完了吗？</div></div>
+          <div class="echo-day">2024年7月20日</div>
+          <div class="echo-msg me"><div class="echo-bubble">怎么一直不回消息<br>看到的话回我一下</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">林沐，你到底去哪了？</div></div>`
+      },
+      wan: {
+        name: "婉婉",
+        sub: "@wanwan_t",
+        html: `
+          <div class="echo-day">2024年7月20日</div>
+          <div class="echo-msg me"><div class="echo-bubble">林沐联系你了吗？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">没有<br>我昨天晚上开始就找不到她了</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">电话呢？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">关机<br>周晴也联系不上她</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">她昨天有没有跟你说要去哪？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">没有啊<br>她只说有点事<br>还说下午应该能回来</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">她跟我也是这么说的</div></div>
+          <div class="echo-day">2024年7月21日</div>
+          <div class="echo-msg"><div class="echo-bubble">还是没有消息</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">我去她经常去的几个地方看了</div></div>
+          <div class="echo-msg"><div class="echo-bubble">学校那边我们也问了<br>都没人见过她</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">她最近有没有跟你说过什么奇怪的事？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">没有<br>就感觉她最近一直在忙什么</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">忙什么？</div></div>
+          <div class="echo-msg"><div class="echo-bubble">不知道<br>每次问她都说快弄完了</div></div>
+          <div class="echo-day">2024年7月23日</div>
+          <div class="echo-msg"><div class="echo-bubble">新闻已经发出来了</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">看到了</div></div>
+          <div class="echo-msg"><div class="echo-bubble">我还是觉得很不真实</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">我也是</div></div>
+          <div class="echo-msg"><div class="echo-bubble">她不会什么都不说就走的</div></div>
+          <div class="echo-msg me"><div class="echo-bubble">嗯。<br>我会继续找她。</div></div>`
+      },
+      null: {
+        name: "NULL",
+        sub: "账号状态未知",
+        html: `<div class="echo-day">刚刚</div><div class="echo-msg"><div class="echo-bubble">你都查到这里了吗？<br><br>那么？<br><b>我是谁？</b><br><br>如果还记得这个问题的话，<br>去文档里找到它，看看我给你留下的东西吧。</div></div>`
+      },
+      transfer: {
+        name: "回声传输助手",
+        sub: "文件传输与系统通知",
+        normal: `<div class="echo-day">系统</div><div class="echo-msg system"><div class="echo-bubble">这里会显示文件传输记录与回声系统通知。</div></div>`,
+        triggered: `<div class="echo-day">2024年7月19日 02:14</div><div class="echo-msg system"><div class="echo-bubble"><b>回声账号安全通知</b><br><br><b>您的账户因为异常行为被停用。</b><br><br>当前账户无法登录，相关历史内容暂时不可访问。</div></div>`
+      },
+      project: {
+        name: "项目组-客户端",
+        sub: "工作群聊",
+        html: `<div class="echo-day">昨天</div><div class="echo-msg"><div class="echo-bubble">明早十点同步一下版本。</div></div><div class="echo-msg me"><div class="echo-bubble">收到。</div></div>`
+      }
+    };
+
+    function echoTriggered() {
+      return localStorage.getItem("null_searched") === "1";
+    }
+
+    function updateEchoTriggerState() {
+      const triggered = echoTriggered();
+      echoDesktopWindow.classList.toggle("echo-triggered", triggered);
+
+      const nullUnread = triggered && localStorage.getItem("null_message_read") !== "1";
+      const transferUnread = triggered && localStorage.getItem("transfer_message_read") !== "1";
+      const unreadCount = Number(nullUnread) + Number(transferUnread);
+
+      if (echoBadge) {
+        echoBadge.textContent = unreadCount || "";
+        echoBadge.classList.toggle("show", unreadCount > 0);
+      }
+
+      const nullBadge = document.querySelector('[data-unread-for="null"]');
+      if (nullBadge) nullBadge.classList.toggle("hidden", !nullUnread);
+
+      const transferBadge = document.querySelector('[data-unread-for="transfer"]');
+      if (transferBadge) transferBadge.classList.toggle("hidden", !transferUnread);
+    }
+
+    function confessionRead() {
+      return localStorage.getItem("null_confession_read") === "1";
+    }
+
+    function evidenceHandedBack() {
+      return localStorage.getItem("evidence_handed_back") === "1";
+    }
+
+    function updateEchoComposer() {
+      if (!echoComposeInput || !echoComposeSend) return;
+      const canHandBack = currentEchoChat === "mumian" && confessionRead() && !evidenceHandedBack();
+      const alreadySent = currentEchoChat === "mumian" && evidenceHandedBack();
+
+      echoComposeInput.disabled = !canHandBack;
+      echoComposeInput.value = canHandBack ? "完整证据" : "";
+      echoComposeInput.placeholder = currentEchoChat === "mumian"
+        ? (alreadySent ? "完整证据已发送" : (confessionRead() ? "完整证据" : "发送消息…"))
+        : "当前对话暂无可发送内容";
+
+      echoComposeSend.textContent = alreadySent ? "已发送" : (canHandBack ? "发送完整证据" : "发送");
+      echoComposeSend.disabled = !canHandBack;
+      echoComposeSend.classList.toggle("ready", canHandBack);
+      if (echoComposeHint) echoComposeHint.classList.toggle("show", canHandBack);
+    }
+
+    function mumianHandbackTail() {
+      if (!evidenceHandedBack()) return "";
+      const replied = localStorage.getItem("mumian_handback_replied") === "1";
+      return `
+        <div class="echo-day">刚刚</div>
+        <div class="echo-msg me"><div class="echo-bubble echo-file-card"><div class="echo-file-name">完整证据</div><div class="echo-file-meta">EVIDENCE_ARCHIVE · 已发送</div></div></div>
+        <div class="echo-msg me"><div class="echo-bubble">这些东西本来就是你的。<br>这一次，选择权还给你。</div></div>
+        ${replied ? '<div class="echo-msg"><div class="echo-bubble">谢谢你。</div></div>' : '<div class="echo-typing" id="mumianTyping">对方正在输入…</div>'}`;
+    }
+
+    function renderEchoChat(key) {
+      const chat = echoChats[key];
+      if (!chat) return;
+      currentEchoChat = key;
+      echoChatName.textContent = chat.name;
+      echoChatSub.textContent = chat.sub;
+      echoChatContent.innerHTML = key === "transfer" ? (echoTriggered() ? chat.triggered : chat.normal) : chat.html;
+      if (key === "mumian") echoChatContent.innerHTML += mumianHandbackTail();
+      echoChatContent.scrollTop = echoChatContent.scrollHeight;
+      document.querySelectorAll("[data-echo-chat]").forEach(btn => btn.classList.toggle("active", btn.dataset.echoChat === key));
+      if (key === "null") {
+        localStorage.setItem("null_message_read", "1");
+      }
+      if (key === "transfer" && echoTriggered()) {
+        localStorage.setItem("transfer_message_read", "1");
+      }
+      updateEchoTriggerState();
+      updateEchoComposer();
+    }
+
+    if (echoComposeSend) {
+      echoComposeSend.addEventListener("click", () => {
+        if (currentEchoChat !== "mumian" || !confessionRead() || evidenceHandedBack()) return;
+
+        localStorage.setItem("evidence_handed_back", "1");
+        localStorage.removeItem("mumian_handback_replied");
+        renderEchoChat("mumian");
+
+        if (echoReplyTimer) clearTimeout(echoReplyTimer);
+        echoReplyTimer = setTimeout(() => {
+          localStorage.setItem("mumian_handback_replied", "1");
+          if (currentEchoChat === "mumian") renderEchoChat("mumian");
+          setTimeout(() => {
+            location.href = "theonlyend1.html";
+          }, 2200);
+        }, 5000);
+      });
+    }
+
+    function openChenYuEcho(chatKey = "wan") {
+      updateEchoTriggerState();
+      echoDesktopWindow.classList.add("show");
+      if (chatKey === "null" && !echoTriggered()) chatKey = "wan";
+      renderEchoChat(chatKey);
+    }
+
+    if (echoDesktopClose) echoDesktopClose.onclick = () => {
+      echoDesktopWindow.classList.remove("show");
+      echoAccountMenu.classList.remove("show");
+    };
+
+    if (echoAccountButton) echoAccountButton.onclick = e => {
+      e.stopPropagation();
+      echoAccountMenu.classList.toggle("show");
+    };
+
+    document.querySelectorAll("[data-echo-chat]").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.classList.contains("echo-trigger-only") && !echoTriggered()) return;
+        renderEchoChat(btn.dataset.echoChat);
+      };
+    });
+
+    if (hiddenAccountSwitch) hiddenAccountSwitch.onclick = () => {
+      echoAccountMenu.classList.remove("show");
+      echoSwitchConfirm.classList.add("show");
+    };
+    if (echoSwitchCancel) echoSwitchCancel.onclick = () => echoSwitchConfirm.classList.remove("show");
+    if (echoSwitchOk) echoSwitchOk.onclick = () => {
+      echoSwitchConfirm.classList.remove("show");
+      echoDisabledModal.classList.add("show");
+    };
+    if (echoDisabledClose) echoDisabledClose.onclick = () => echoDisabledModal.classList.remove("show");
+
+    document.addEventListener("click", e => {
+      if (echoAccountMenu && !echoAccountMenu.contains(e.target) && e.target !== echoAccountButton) echoAccountMenu.classList.remove("show");
+    });
+
+    const echoLaunchParams = new URLSearchParams(window.location.search);
+    const isEchoTriggerReturn = echoLaunchParams.get("open") === "echo" && echoLaunchParams.get("chat") === "null";
+
+    // A genuinely new game session must not inherit an old NULL trigger
+    // left in localStorage from a previous play-through/test. sessionStorage
+    // survives normal navigation/reloads in this tab, so once the current
+    // play-through has begun we keep the trigger state.
+    if (!sessionStorage.getItem("echo_game_session_started")) {
+      sessionStorage.setItem("echo_game_session_started", "1");
+      if (!isEchoTriggerReturn) {
+        localStorage.removeItem("null_searched");
+        localStorage.removeItem("null_message_read");
+        localStorage.removeItem("transfer_message_read");
+      }
+    }
+
+    window.addEventListener("focus", updateEchoTriggerState);
+    window.addEventListener("storage", updateEchoTriggerState);
+    updateEchoTriggerState();
+
+    if (echoLaunchParams.get("open") === "echo") {
+      const requestedChat = echoLaunchParams.get("chat") || "wan";
+      openChenYuEcho(requestedChat);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+      }
+    }
+
+    updateClock();
+
+    setInterval(
+      updateClock,
+      1000
+    );
+
+
+    showFolder("home");
+    showSetting("general");
+
+  </script>
+
+</body>
+</html>

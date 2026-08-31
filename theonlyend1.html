@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>回声未止 · END 01</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #03080c;
+      color: #e8f0f4;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0.12;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 19;
+      background:
+        radial-gradient(
+          circle at center,
+          transparent 35%,
+          rgba(0, 0, 0, 0.62) 100%
+        );
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .ambient {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      background:
+        linear-gradient(
+          125deg,
+          rgba(58, 111, 139, 0.12),
+          transparent 38%
+        ),
+        radial-gradient(
+          circle at 70% 25%,
+          rgba(68, 127, 155, 0.08),
+          transparent 30%
+        );
+    }
+
+    .system-text {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+      color: rgba(112, 155, 176, 0.08);
+      font-family: monospace;
+      font-size: 10px;
+      line-height: 2.2;
+      letter-spacing: 1px;
+      white-space: pre;
+      transform: rotate(-2deg) scale(1.06);
+    }
+
+    .main {
+      position: relative;
+      z-index: 5;
+      width: min(820px, 86vw);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel {
+      width: 100%;
+      padding: 44px 48px 40px;
+      background: rgba(7, 15, 20, 0.86);
+      border: 1px solid rgba(119, 169, 194, 0.14);
+      border-radius: 14px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(16px);
+    }
+
+    .eyebrow {
+      color: rgba(136, 181, 202, 0.42);
+      font-family: monospace;
+      font-size: 9px;
+      letter-spacing: 4px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: 5px;
+      color: rgba(237, 244, 247, 0.94);
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: rgba(167, 192, 204, 0.36);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .upload-area {
+      margin-top: 38px;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .file-name {
+      color: rgba(222, 234, 239, 0.75);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    .status {
+      color: rgba(140, 183, 201, 0.50);
+      font-family: monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .progress-shell {
+      height: 5px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: rgba(122, 174, 197, 0.72);
+      border-radius: inherit;
+      transition: width 0.14s linear;
+    }
+
+    .log {
+      height: 92px;
+      margin-top: 20px;
+      padding: 13px 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(0, 0, 0, 0.15);
+      color: rgba(142, 172, 186, 0.42);
+      font-family: monospace;
+      font-size: 9px;
+      line-height: 1.9;
+    }
+
+    .ending {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .ending.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .ending-number {
+      color: rgba(126, 174, 195, 0.48);
+      font-family: monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+    }
+
+    .ending-title {
+      margin-top: 14px;
+      font-size: 34px;
+      font-weight: 300;
+      letter-spacing: 9px;
+      color: rgba(240, 246, 249, 0.95);
+    }
+
+    .ending-line {
+      width: 42px;
+      height: 1px;
+      margin: 24px 0 28px;
+      background: rgba(125, 177, 199, 0.48);
+    }
+
+    .ending-text {
+      color: rgba(208, 222, 229, 0.60);
+      font-size: 12px;
+      line-height: 2.15;
+      letter-spacing: 1.2px;
+    }
+
+    .ending-text p + p {
+      margin-top: 14px;
+    }
+
+    .quote {
+      margin-top: 26px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(122, 172, 196, 0.32);
+      color: rgba(230, 239, 243, 0.78);
+    }
+
+    .footer {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ending-code {
+      color: rgba(128, 164, 180, 0.26);
+      font-family: monospace;
+      font-size: 8px;
+      letter-spacing: 3px;
+    }
+
+    .return-button {
+      min-width: 108px;
+      height: 36px;
+      padding: 0 18px;
+      border: 1px solid rgba(118, 170, 194, 0.18);
+      border-radius: 7px;
+      background: rgba(86, 138, 165, 0.09);
+      color: rgba(225, 236, 241, 0.74);
+      font-size: 10px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .return-button:hover {
+      background: rgba(86, 138, 165, 0.17);
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .panel {
+        padding: 34px 28px 30px;
+      }
+
+      .ending-title {
+        font-size: 27px;
+        letter-spacing: 7px;
+      }
+    }
+
+    .ending.show {
+      display: block;
+      opacity: 1;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding-right: 15px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 175, 205, 0.3) rgba(255,255,255,0.02);
+    }
+
+    .ending.show::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .ending.show::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .ending.show::-webkit-scrollbar-thumb {
+      background: rgba(120,175,205,0.28);
+      border-radius: 10px;
+    }
+
+    .news-topline {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(137, 183, 204, 0.42);
+      font-size: 9px;
+      letter-spacing: 3px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .news-category {
+      margin-top: 25px;
+      color: rgba(132, 179, 200, 0.55);
+      font-size: 10px;
+      letter-spacing: 3px;
+    }
+
+    .news-headline {
+      margin-top: 13px;
+      max-width: 680px;
+      color: rgba(240,246,249,0.95);
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 2px;
+    }
+
+    .news-deck {
+      margin-top: 13px;
+      color: rgba(190,207,215,0.53);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .news-meta {
+      margin-top: 20px;
+      color: rgba(145,170,182,0.32);
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+
+    .news-divider {
+      height: 1px;
+      margin: 24px 0 27px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .news-article {
+      max-width: 690px;
+      color: rgba(210,223,229,0.66);
+      font-size: 12px;
+      line-height: 2.05;
+      letter-spacing: .6px;
+    }
+
+    .news-article p {
+      margin-bottom: 17px;
+    }
+
+    .news-article h2 {
+      margin: 32px 0 13px;
+      color: rgba(232,240,244,0.86);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 2px;
+    }
+
+    .news-article blockquote {
+      margin: 19px 0 21px;
+      padding: 13px 17px;
+      border-left: 2px solid rgba(120,175,201,0.38);
+      background: rgba(91,145,171,0.045);
+      color: rgba(231,239,243,0.78);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .ending-card {
+      margin-top: 48px;
+      padding: 35px 0 5px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .ending-final {
+      color: rgba(208,222,229,0.62);
+      font-size: 12px;
+      line-height: 2;
+      letter-spacing: 1px;
+    }
+
+  
+    /* Full-screen news layout override */
+    body {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      height: auto;
+      overflow: visible;
+    }
+
+    .main {
+      width: 100%;
+      height: auto;
+      min-height: 100vh;
+      margin: 0;
+      display: block;
+    }
+
+    .panel {
+      width: 100%;
+      min-height: 100vh;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: rgba(5, 11, 15, 0.94);
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    #uploadStage {
+      width: min(920px, 86vw);
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .title {
+      font-size: 34px;
+    }
+
+    .subtitle,
+    .file-name {
+      font-size: 13px;
+    }
+
+    .log {
+      height: 120px;
+      font-size: 11px;
+    }
+
+    .ending.show {
+      display: block;
+      opacity: 1;
+      max-height: none;
+      overflow: visible;
+      padding: 70px max(8vw, 40px) 90px;
+    }
+
+    .news-topline,
+    .news-category,
+    .news-headline,
+    .news-deck,
+    .news-meta,
+    .news-divider,
+    .news-article,
+    .ending-card {
+      width: min(980px, 100%);
+      max-width: none;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .news-topline {
+      font-size: 11px;
+      padding-bottom: 20px;
+    }
+
+    .news-category {
+      margin-top: 34px;
+      font-size: 12px;
+    }
+
+    .news-headline {
+      margin-top: 18px;
+      font-size: clamp(36px, 4.1vw, 58px);
+      line-height: 1.35;
+      letter-spacing: 2px;
+    }
+
+    .news-deck {
+      margin-top: 20px;
+      font-size: 17px;
+      line-height: 1.9;
+    }
+
+    .news-meta {
+      margin-top: 25px;
+      font-size: 11px;
+    }
+
+    .news-divider {
+      margin-top: 30px;
+      margin-bottom: 38px;
+    }
+
+    .news-article {
+      font-size: 16px;
+      line-height: 2.05;
+      letter-spacing: 0.5px;
+    }
+
+    .news-article p {
+      margin-bottom: 25px;
+    }
+
+    .news-article h2 {
+      margin: 48px 0 19px;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+
+    .news-article blockquote {
+      margin: 27px 0 30px;
+      padding: 19px 23px;
+      font-size: 17px;
+      line-height: 1.9;
+    }
+
+    .ending-card {
+      margin-top: 70px;
+      padding-top: 55px;
+      padding-bottom: 35px;
+    }
+
+    .ending-number {
+      font-size: 12px;
+    }
+
+    .ending-title {
+      font-size: 48px;
+    }
+
+    .ending-final {
+      font-size: 16px;
+      line-height: 2.1;
+    }
+
+    .return-button {
+      min-width: 130px;
+      height: 42px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .ending.show {
+        padding: 45px 24px 65px;
+      }
+
+      .news-headline {
+        font-size: 32px;
+      }
+
+      .news-deck {
+        font-size: 15px;
+      }
+
+      .news-article {
+        font-size: 14px;
+      }
+
+      .news-article h2 {
+        font-size: 20px;
+      }
+    }
+
+  
+    #uploadStage.hidden {
+      display: none !important;
+    }
+
+  
+    .ending-emphasis {
+      display: inline-block;
+      margin-top: 4px;
+      color: rgba(238, 245, 248, 0.92);
+      font-size: 18px;
+      line-height: 2.15;
+      letter-spacing: 1.2px;
+    }
+
+  
+    /* Rich data-driven background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 1;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(46, 128, 166, 0.16), transparent 27%),
+        radial-gradient(circle at 82% 32%, rgba(51, 113, 151, 0.11), transparent 25%),
+        radial-gradient(circle at 50% 86%, rgba(29, 88, 119, 0.13), transparent 32%),
+        linear-gradient(135deg, #02070b 0%, #061018 48%, #020609 100%);
+    }
+
+    .data-grid {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.19;
+      background-image:
+        linear-gradient(rgba(92, 161, 194, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 161, 194, 0.12) 1px, transparent 1px);
+      background-size: 64px 64px;
+      transform: perspective(900px) rotateX(68deg) translateY(10%);
+      transform-origin: center bottom;
+      mask-image: linear-gradient(to top, rgba(0,0,0,.95), transparent 82%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.95), transparent 82%);
+    }
+
+    .data-stream {
+      position: fixed;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      color: rgba(111, 183, 216, 0.18);
+      text-transform: uppercase;
+      animation: dataFloat 19s linear infinite;
+    }
+
+    .stream-a {
+      left: 3.5vw;
+      top: 9vh;
+    }
+
+    .stream-b {
+      right: 3.5vw;
+      top: 16vh;
+      text-align: right;
+      animation-duration: 24s;
+      animation-direction: reverse;
+    }
+
+    .stream-c {
+      left: 12vw;
+      bottom: 7vh;
+      opacity: 0.55;
+      animation-duration: 28s;
+    }
+
+    .data-stream span {
+      position: relative;
+    }
+
+    .data-stream span::before {
+      content: "";
+      display: inline-block;
+      width: 15px;
+      height: 1px;
+      margin-right: 9px;
+      vertical-align: middle;
+      background: rgba(98, 178, 216, 0.22);
+    }
+
+    .stream-b span::before {
+      display: none;
+    }
+
+    .stream-b span::after {
+      content: "";
+      display: inline-block;
+      width: 15px;
+      height: 1px;
+      margin-left: 9px;
+      vertical-align: middle;
+      background: rgba(98, 178, 216, 0.22);
+    }
+
+    .orb {
+      position: fixed;
+      z-index: 0;
+      width: 420px;
+      height: 420px;
+      border: 1px solid rgba(87, 163, 199, 0.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .orb::before,
+    .orb::after {
+      content: "";
+      position: absolute;
+      border-radius: inherit;
+      border: 1px solid rgba(87, 163, 199, 0.06);
+    }
+
+    .orb::before {
+      inset: 54px;
+    }
+
+    .orb::after {
+      inset: 112px;
+    }
+
+    .orb-1 {
+      left: -185px;
+      top: 18vh;
+      animation: orbitPulse 7s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      right: -120px;
+      top: 55vh;
+      animation: orbitPulse 9s ease-in-out infinite alternate-reverse;
+    }
+
+    .orb-3 {
+      width: 180px;
+      height: 180px;
+      right: 14vw;
+      top: 7vh;
+      opacity: 0.55;
+      animation: orbitPulse 11s ease-in-out infinite alternate;
+    }
+
+    .scan-beam {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: -16vh;
+      height: 18vh;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.28;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(87, 178, 220, 0.025) 45%,
+        rgba(115, 200, 238, 0.085) 78%,
+        transparent
+      );
+      animation: scanDown 9s linear infinite;
+    }
+
+    .corner-data {
+      position: fixed;
+      z-index: 2;
+      bottom: 22px;
+      pointer-events: none;
+      color: rgba(113, 174, 201, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8px;
+      line-height: 1.8;
+      letter-spacing: 1.5px;
+    }
+
+    .corner-left {
+      left: 24px;
+    }
+
+    .corner-right {
+      right: 24px;
+      text-align: right;
+    }
+
+    .system-text {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.55;
+      color: rgba(93, 156, 184, 0.055);
+      font-size: 9px;
+      line-height: 2.35;
+      letter-spacing: 1.5px;
+      transform: rotate(-2deg) scale(1.08);
+      filter: blur(0.1px);
+    }
+
+    .panel {
+      position: relative;
+      z-index: 5;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(3, 9, 13, 0.91) 0%,
+          rgba(5, 12, 17, 0.80) 22%,
+          rgba(5, 12, 17, 0.80) 78%,
+          rgba(3, 9, 13, 0.91) 100%
+        );
+    }
+
+    .ending.show {
+      position: relative;
+    }
+
+    .ending.show::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      width: min(1100px, 92vw);
+      height: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(93, 174, 211, 0.22),
+        transparent
+      );
+    }
+
+    .news-headline {
+      text-shadow: 0 0 32px rgba(85, 161, 196, 0.08);
+    }
+
+    @keyframes dataFloat {
+      0% {
+        transform: translateY(0);
+        opacity: 0.65;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-70px);
+        opacity: 0.45;
+      }
+    }
+
+    @keyframes orbitPulse {
+      from {
+        transform: scale(0.96) rotate(0deg);
+        opacity: 0.35;
+      }
+      to {
+        transform: scale(1.04) rotate(12deg);
+        opacity: 0.72;
+      }
+    }
+
+    @keyframes scanDown {
+      0% {
+        transform: translateY(-25vh);
+      }
+      100% {
+        transform: translateY(135vh);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .data-stream {
+        opacity: 0.45;
+      }
+
+      .stream-c,
+      .orb-3 {
+        display: none;
+      }
+
+      .corner-data {
+        display: none;
+      }
+    }
+
+  
+    /* END 01 / hand back */
+    .handback-ending {
+      padding-top: 0 !important;
+    }
+
+    .transfer-stage {
+      min-height: 100vh;
+      width: min(760px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 150px 0 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .transfer-stage.leave {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .transfer-status {
+      color: rgba(134, 199, 225, .72);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      opacity: 0;
+      animation: handReveal 1.2s ease .7s forwards;
+    }
+
+    .transfer-owner {
+      width: min(500px, 100%);
+      margin-top: 28px;
+      padding: 18px 0;
+      border-top: 1px solid rgba(119, 177, 201, .12);
+      border-bottom: 1px solid rgba(119, 177, 201, .12);
+      opacity: 0;
+      animation: handReveal 1.2s ease 1.2s forwards;
+    }
+
+    .transfer-owner div {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .transfer-owner span { color: rgba(139, 175, 190, .34); }
+    .transfer-owner strong {
+      color: rgba(211, 228, 235, .70);
+      font-weight: 400;
+    }
+
+    .read-status {
+      margin-top: 42px;
+      color: rgba(198, 216, 224, .50);
+      font-size: 12px;
+      letter-spacing: 5px;
+      opacity: 0;
+      animation: handReveal 1.2s ease 2.4s forwards;
+    }
+
+    .handback-text {
+      margin-top: 92px;
+      text-align: center;
+      color: rgba(191, 207, 214, .66);
+      font-size: 16px;
+      line-height: 2.25;
+      letter-spacing: 1.2px;
+      opacity: 0;
+      animation: handReveal 1.8s ease 3.6s forwards;
+    }
+
+    .handback-text span {
+      color: rgba(241, 246, 248, .94);
+      font-size: 19px;
+    }
+
+    .status-update {
+      margin-top: 115px;
+      color: rgba(112, 181, 210, .38);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      opacity: 0;
+      animation: handReveal 1.2s ease 6s forwards;
+    }
+
+    .later-button {
+      margin-top: 22px;
+      padding: 13px 24px;
+      border: 1px solid rgba(123, 185, 211, .20);
+      background: rgba(8, 22, 29, .42);
+      color: rgba(219, 233, 239, .78);
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      opacity: 0;
+      animation: handReveal 1.3s ease 6.5s forwards;
+      transition: background .25s ease, border-color .25s ease, color .25s ease;
+    }
+
+    .later-button:hover {
+      background: rgba(16, 43, 55, .55);
+      border-color: rgba(132, 199, 226, .42);
+      color: #f3f8fa;
+    }
+
+    .later-stage {
+      display: none;
+      width: min(980px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 100px 0 120px;
+      opacity: 0;
+    }
+
+    .later-stage.show {
+      display: block;
+      animation: laterReveal 1.5s ease forwards;
+    }
+
+    .time-jump {
+      min-height: 44vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 80px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .time-jump span {
+      color: rgba(116, 168, 190, .25);
+      font-size: 9px;
+      letter-spacing: 4px;
+    }
+
+    .time-jump strong {
+      margin-top: 15px;
+      color: rgba(226, 236, 240, .82);
+      font-size: 26px;
+      font-weight: 300;
+      letter-spacing: 7px;
+    }
+
+    .owner-final {
+      margin-top: 90px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid rgba(119, 171, 193, .09);
+      border-bottom: 1px solid rgba(119, 171, 193, .09);
+      color: rgba(116, 166, 187, .27);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .final-right {
+      display: inline-block;
+      color: rgba(242, 247, 249, .96);
+      font-size: 20px;
+      line-height: 2.1;
+      letter-spacing: 1.6px;
+    }
+
+    @keyframes handReveal {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes laterReveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 650px) {
+      .transfer-stage,
+      .later-stage {
+        width: min(100% - 28px, 980px);
+      }
+
+      .transfer-stage {
+        padding-top: 100px;
+      }
+
+      .time-jump {
+        min-height: 35vh;
+      }
+
+      .owner-final {
+        flex-direction: column;
+      }
+    }
+
+  /* final story continuation */
+.return-button{min-width:190px!important;height:48px!important;padding:0 24px!important;border:1px solid rgba(143,205,234,.55)!important;background:rgba(73,153,191,.20)!important;color:#f5fbff!important;font-size:13px!important;font-weight:600!important;letter-spacing:2px!important;box-shadow:0 0 24px rgba(77,166,207,.14);animation:continuePulse 2.4s ease-in-out infinite}
+.return-button:hover{background:rgba(83,170,211,.32)!important;border-color:rgba(170,224,248,.8)!important;transform:translateY(-1px)}
+@keyframes continuePulse{0%,100%{box-shadow:0 0 16px rgba(77,166,207,.08)}50%{box-shadow:0 0 32px rgba(77,166,207,.25)}}
+
+/* Make ENDING 01–05 label more prominent */
+.ending-number {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  letter-spacing: 4px !important;
+  color: rgba(188, 224, 241, 0.92) !important;
+  text-shadow: 0 0 18px rgba(101, 188, 229, 0.22);
+}
+
+</style>
+</head>
+
+<body>
+  <div class="screen">
+    <div class="ambient"></div>
+
+    <div class="data-grid"></div>
+
+    <div class="data-stream stream-a">
+      <span>USER_RECORD / VERIFIED</span>
+      <span>ARCHIVE_NODE / 0184</span>
+      <span>ACCESS_LOG / RECOVERED</span>
+      <span>DATA_PACKET / COMPLETE</span>
+      <span>CHECKSUM / VALID</span>
+      <span>OWNER_ROUTE / VERIFIED</span>
+      <span>RECORD_STATE / RETAINED</span>
+      <span>TRANSFER / 100%</span>
+    </div>
+
+    <div class="data-stream stream-b">
+      <span>NODE_07 / CONNECTED</span>
+      <span>INDEX / 2024.07.19</span>
+      <span>MESSAGE_RECORD / FOUND</span>
+      <span>ACCOUNT_TRACE / MATCH</span>
+      <span>MODEL_ARCHIVE / READ</span>
+      <span>SOURCE_MAP / COMPLETE</span>
+      <span>LOCAL_COPY / VERIFIED</span>
+      <span>OWNER_TRANSFER / COMPLETE</span>
+    </div>
+
+    <div class="data-stream stream-c">
+      <span>TRACE_ID 7F31A9</span>
+      <span>TRACE_ID C08D42</span>
+      <span>TRACE_ID 18B772</span>
+      <span>TRACE_ID A91704</span>
+      <span>TRACE_ID 4CE120</span>
+      <span>TRACE_ID D1208A</span>
+      <span>TRACE_ID 09E772</span>
+    </div>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="scan-beam"></div>
+
+    <div class="corner-data corner-left">
+      <div>SYS / OWNER_ARCHIVE</div>
+      <div>CHANNEL 07</div>
+      <div>STATUS ONLINE</div>
+    </div>
+
+    <div class="corner-data corner-right">
+      <div>DATA INTEGRITY 100%</div>
+      <div>PACKETS VERIFIED</div>
+      <div>ROUTE PRIVATE</div>
+    </div>
+
+    <div class="system-text">
+UPLOAD_SESSION / LOCAL_ARCHIVE
+VERIFYING_PACKAGE
+EVIDENCE_SET / FULL
+CHECKSUM_VALID
+PREPARING_TRANSFER
+NETWORK_ROUTE / PRIVATE
+ARCHIVE_INDEX
+USER_RECORD
+CHAT_RECORD
+MODEL_RECORD
+SYSTEM_LOG
+ACCESS_RECORD
+UPLOAD_SESSION / LOCAL_ARCHIVE
+VERIFYING_PACKAGE
+EVIDENCE_SET / FULL
+CHECKSUM_VALID
+PREPARING_TRANSFER
+NETWORK_ROUTE / PRIVATE
+ARCHIVE_INDEX
+USER_RECORD
+CHAT_RECORD
+MODEL_RECORD
+SYSTEM_LOG
+ACCESS_RECORD
+    </div>
+
+    <main class="main">
+      <section class="panel">
+
+        <div id="uploadStage" class="hidden">
+          <div class="eyebrow">SECURE TRANSFER</div>
+          <h1 class="title">正在将完整证据交还给林沐</h1>
+          <div class="subtitle">请勿关闭此页面</div>
+
+          <div class="upload-area">
+            <div class="upload-row">
+              <div class="file-name">EVIDENCE_ARCHIVE → 林沐</div>
+              <div class="status" id="uploadStatus">0%</div>
+            </div>
+
+            <div class="progress-shell">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="log" id="uploadLog">
+              正在建立连接……<br>
+            </div>
+          </div>
+        </div>
+
+        <div class="ending handback-ending show" id="endingStage">
+          <div class="transfer-stage" id="transferStage">
+            <div class="transfer-status">MESSAGE RECEIVED</div>
+            <div class="transfer-owner">
+              <div><span>OWNER</span><strong>LIN MU</strong></div>
+              <div><span>STATUS</span><strong>RECEIVED</strong></div>
+            </div>
+
+            <div class="read-status" id="readStatus">木棉：谢谢你。</div>
+
+            <div class="handback-text" id="handbackText">
+              她收到了。<br><br>
+
+              你没有替她公开真相。<br>
+              没有替她隐藏真相。<br>
+              也没有替她决定这些证据应该去哪里。<br><br>
+
+              <span>你只是把属于她的东西，还给了她。</span><br><br>
+
+              保护一个人，和替一个人决定，不是一回事。
+            </div>
+
+            <div class="status-update" id="statusUpdate">STATUS UPDATE</div>
+            <button class="later-button" id="laterButton">看看后来发生了什么</button>
+          </div>
+
+          <div class="later-stage" id="laterStage">
+            <div class="time-jump">
+              <span>7 DAYS LATER</span>
+              <strong>7 天后</strong>
+            </div>
+
+            <div class="news-topline">
+              <span>江渡新闻</span>
+              <span>特别报道 · 2026</span>
+            </div>
+
+            <div class="news-category">科技 · 社会</div>
+
+            <h1 class="news-headline">
+              林沐公开“ECHO7”完整证据，栖川科技事件调查范围扩大
+            </h1>
+
+            <div class="news-deck">
+              失踪两年的林沐首次公开发声，并主动提交完整资料
+            </div>
+
+            <div class="news-meta">
+              江渡新闻调查组　｜　最后更新：21:47
+            </div>
+
+            <div class="news-divider"></div>
+
+            <article class="news-article">
+              <p>
+                今日，一份包含栖川科技内部项目“ECHO7”完整记录的资料包被公开上传。
+                随后，一个经多方验证属于林沐的账户发布声明，确认资料由她本人决定公开，
+                并表示相同内容已提交给有关调查部门。
+              </p>
+
+              <p>
+                林沐于 2024 年 7 月 19 日失踪。两年来，她的去向始终没有得到公开确认。
+                此次声明证明她目前仍然安全，但她没有公开所在地，也拒绝了媒体采访。
+              </p>
+
+              <h2>“这一次，这个决定是我自己做的。”</h2>
+
+              <p>
+                在公开声明中，林沐首次谈到两年前调查 ECHO7 时的选择。
+              </p>
+
+              <blockquote>
+                “两年前，我认为只要真相足够重要，就应该把所有证据放出来。”
+              </blockquote>
+
+              <blockquote>
+                “后来我开始明白，证据里也有属于别人的东西。”
+              </blockquote>
+
+              <blockquote>
+                “这一次，我仍然决定公开完整记录。不是因为我认为这个选择没有代价，而是因为这一次，这个决定是我自己做的。”
+              </blockquote>
+
+              <h2>完整记录指向栖川科技及多名相关人员</h2>
+
+              <p>
+                公开资料进一步确认，ECHO7 曾长期保留并分析用户聊天、搜索、浏览、
+                社交关系、位置变化以及部分已经由用户主动删除的数据，
+                并利用这些记录建立行为预测模型。
+              </p>
+
+              <p>
+                栖川科技已暂停“回声”部分服务。创始人沈川辞去首席执行官职务并接受调查。
+                前项目工程师顾言也已提交其保存的内部材料，配合确认 ECHO7 的开发过程及实际运行范围。
+              </p>
+
+              <h2>NULL身份确认，陈屿接受调查</h2>
+
+              <p>
+                与此前公开信息不同，本次完整资料保留了与匿名账户“NULL”有关的身份关联记录。
+                多份账户访问、本地传输及通信日志共同指向林沐的高中好友陈屿。
+              </p>
+
+              <p>
+                记录显示，在林沐失踪前，陈屿曾未经允许登录她的账户，
+                转移并删除部分 ECHO7 资料，并通过 NULL 向她发送警告。
+                2024 年 7 月 19 日，两人在林沐原计划前往栖川科技之前见面。
+              </p>
+
+              <p>
+                现有证据并不显示陈屿曾绑架或限制林沐的人身自由，
+                但其账户访问、数据删除及其他相关行为已经进入调查范围。
+              </p>
+
+              <p>
+                对于陈屿，林沐的公开声明只有一句：
+              </p>
+
+              <blockquote>
+                “关于陈屿，我已经没有需要替他解释的事情。”
+              </blockquote>
+
+              <h2>完整公开再次引发隐私争议</h2>
+
+              <p>
+                林沐公开的资料中同时包含部分普通用户曾经删除、但被 ECHO7 保留的记录。
+                尽管多个平台已限制原始资料继续传播，其中一部分内容仍在公开后被复制。
+              </p>
+
+              <p>
+                隐私研究者指出，这些材料具有明确的公共利益价值，
+                但完整公开仍然让部分与事件本身无直接关系的人再次失去对私人信息的控制。
+              </p>
+
+              <p>
+                因此，林沐的决定并没有结束关于“什么应该被公开”的争论。
+                它只是让这个决定第一次真正回到了她自己手中。
+              </p>
+            </article>
+
+            <div class="ending-card">
+              <div class="ending-number">ENDING 01</div>
+              <div class="ending-title">交还</div>
+              <div class="ending-line"></div>
+
+              <div class="ending-final">
+                林沐最终选择了公开全部证据。<br><br>
+
+                有人因此得到答案。<br>
+                有人因此接受调查。<br>
+                也有人因此失去了原本不应该再次被看见的秘密。<br><br>
+
+                这不是一个没有代价的决定。<br><br>
+
+                <span class="ending-emphasis">
+                  但这一次，<br>
+                  没有人替她做决定。
+                </span><br><br>
+
+                你没有替她选择一个更好的结局。<br><br>
+
+                <span class="final-right">
+                  你只是把选择结局的权利，还给了她。
+                </span>
+              </div>
+
+              <div class="owner-final">
+                <span>TRANSFER COMPLETE</span>
+                <span>OWNER / LIN MU</span>
+                <span>STATUS / DELIVERED</span>
+              </div>
+
+              <div class="footer">
+                <div class="ending-code">ECHOES REMAIN / END_01</div>
+                <button class="return-button"huishengbuzhi.html'" onclick="location.href='final-confirm.html'">进入最后的结尾 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 完整证据已经在 game.html 的回声聊天中发送并由木棉收到。
+    // END 01 从“交还完成”之后开始，避免重复播放一次上传过程。
+
+    const laterButton = document.getElementById("laterButton");
+    const laterStage = document.getElementById("laterStage");
+    const transferStage = document.getElementById("transferStage");
+
+    if (laterButton) {
+      laterButton.addEventListener("click", () => {
+        transferStage.classList.add("leave");
+        setTimeout(() => {
+          transferStage.style.display = "none";
+          laterStage.classList.add("show");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }, 850);
+      });
+    }
+
+  </script>
+</body>
+</html>

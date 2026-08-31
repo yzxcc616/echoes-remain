@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>栖川科技｜QICHUAN TECHNOLOGY</title>
+  <style>
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f7f9;color:#1c2730}
+    button,input{font:inherit} a{text-decoration:none;color:inherit}
+    .topbar{background:#0e1922;color:#fff;padding:19px 7%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand-cn{font-size:27px;font-weight:760;letter-spacing:2px}.brand-en{margin-top:4px;color:#91a4b2;font-size:11px;letter-spacing:2.4px}.top-note{font-size:13px;color:#a9b7c1;white-space:nowrap}
+    .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 7%;background:rgba(255,255,255,.97);border-bottom:1px solid #dce3e7;box-shadow:0 3px 14px rgba(24,42,54,.04)}
+    .nav-links{display:flex;align-items:center;min-width:max-content}.nav-links button{border:0;background:none;color:#52616b;cursor:pointer;padding:18px 20px;font-size:15px;border-bottom:2px solid transparent}.nav-links button:hover,.nav-links button.active{color:#173c51;border-bottom-color:#173c51}
+    .search-wrap{display:flex;align-items:center;width:min(420px,42vw)}.search-wrap input{width:100%;height:38px;border:1px solid #cbd5db;border-right:0;outline:none;padding:0 13px;background:#fff;color:#24333c;font-size:14px}.search-wrap input:focus{border-color:#557386}.search-wrap button{height:38px;border:1px solid #173c51;background:#173c51;color:#fff;padding:0 18px;cursor:pointer;white-space:nowrap}
+    .page{display:none}.page.active{display:block}
+    .hero{max-width:1220px;margin:34px auto 0;padding:0 30px}.hero-card{position:relative;min-height:390px;border-radius:4px;overflow:hidden;background:#152937}.hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.72)}.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,25,35,.77) 0%,rgba(11,25,35,.34) 52%,rgba(11,25,35,.08) 100%)}.hero-copy{position:relative;z-index:2;padding:82px 64px;max-width:720px;color:#fff}.hero-copy .eyebrow{font-size:13px;letter-spacing:3px;color:#d7e0e5;margin-bottom:14px}.hero-copy h1{font-size:42px;line-height:1.25;margin:0 0 18px;letter-spacing:1px}.hero-copy p{margin:0;font-size:18px;line-height:2;color:#e4ebef}
+    .section{max-width:1160px;margin:0 auto;padding:58px 30px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid #dce3e7;padding-bottom:18px;margin-bottom:30px}.section-head h2{margin:0;font-size:29px;color:#15384c}.section-head span{font-size:12px;color:#8a989f;letter-spacing:1.5px}.lead{max-width:940px;margin:0;font-size:17px;line-height:2.05;color:#52636d}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.stat{background:#fff;border:1px solid #e0e6ea;padding:25px 28px}.stat strong{display:block;font-size:25px;color:#183e53;margin-bottom:7px}.stat span{font-size:14px;color:#77858d}.quote-line{margin-top:30px;padding:23px 27px;border-left:4px solid #244f67;background:#edf2f5;color:#344c5a;font-size:18px;line-height:1.8}
+    .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.product{background:#fff;border:1px solid #dfe6ea;padding:30px 28px;min-height:245px}.product-code{font-size:11px;letter-spacing:2px;color:#83929a;margin-bottom:18px}.product h3{font-size:25px;margin:0 0 8px;color:#173b50}.product .slogan{font-size:15px;color:#476778;margin-bottom:17px}.product p{font-size:16px;line-height:1.9;color:#61717a;margin:0}
+    .notice-board{background:#fff;border:1px solid #dfe6ea}.notice-row{display:grid;grid-template-columns:120px 1fr;gap:22px;padding:22px 26px;border-bottom:1px solid #e7ecef}.notice-row:last-child{border-bottom:0}.notice-date{color:#88959d;font-size:14px;padding-top:3px}.notice-title{font-size:17px;font-weight:400;color:#253946;margin-bottom:7px}.notice-text{font-size:15px;line-height:1.85;color:#697982}.notice-hint{color:#355d72;font-weight:650}
+    .search-page{max-width:900px;margin:0 auto;padding:62px 30px 90px}.search-title{margin:0 0 10px;font-size:28px;color:#173b50}.search-keyword{color:#77868f;margin-bottom:28px;font-size:15px}.result-card{background:#fff;border:1px solid #dce4e8;padding:30px 32px}.result-card h2{margin:0 0 8px;font-size:26px;color:#173b50}.result-sub{color:#657780;font-size:15px;margin-bottom:22px}.info-list{display:grid;grid-template-columns:120px 1fr;row-gap:13px;font-size:16px;line-height:1.7;color:#53656f}.info-list strong{color:#2d424e}.e7-tag{display:inline-block;padding:2px 8px;background:#edf1f3;border:1px solid #cfd8dd;color:#263c48;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:1px}.go-card{text-align:center;padding:46px 34px}.go-card h2{font-size:29px}.go-card p{font-size:16px;line-height:1.9;color:#657780;margin:13px auto 27px;max-width:620px}.action-row{display:flex;justify-content:center;gap:12px}.action{border:1px solid #173c51;padding:11px 23px;cursor:pointer;background:#173c51;color:#fff}.action.secondary{background:#fff;color:#173c51}.empty-result{padding:26px 0;color:#7c8990;font-size:16px;border-top:1px solid #e0e6e9}
+    footer{background:#0e1922;color:#8ea0ab;padding:29px 7%;margin-top:20px;font-size:13px;display:flex;justify-content:space-between;gap:20px}
+    
+
+    .ceo-card{
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:34px;
+      align-items:stretch;
+      margin-top:26px;
+      background:#fff;
+      border:1px solid #dfe6ea;
+      padding:28px;
+    }
+    .ceo-photo{
+      min-height:300px;
+      background:#e9eef1;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .ceo-photo img{
+      width:100%;
+      height:100%;
+      max-height:340px;
+      object-fit:cover;
+      display:block;
+    }
+    .ceo-info h3{
+      margin:4px 0 7px;
+      font-size:28px;
+      color:#173b50;
+    }
+    .ceo-role{
+      font-size:14px;
+      color:#6f8089;
+      margin-bottom:20px;
+    }
+    .ceo-info p{
+      margin:0 0 16px;
+      font-size:16px;
+      line-height:1.95;
+      color:#5e6f78;
+    }
+
+    @media(max-width:900px){.nav{align-items:stretch;flex-direction:column;padding:0 5%;gap:0}.nav-links{overflow-x:auto}.search-wrap{width:100%;padding:10px 0 14px}.hero{padding:0 18px}.hero-card{min-height:360px}.hero-copy{padding:62px 32px}.hero-copy h1{font-size:34px}.product-grid,.stats{grid-template-columns:1fr}.notice-row{grid-template-columns:1fr;gap:7px}footer{flex-direction:column}}
+  
+.notice-title button{
+  border:0;background:none;padding:0;color:#253946;font:inherit;font-weight:400;
+  cursor:pointer;text-align:left;
+}
+.notice-title button:hover{text-decoration:underline}
+.notice-title button:has(.notice-pinned){font-weight:650}
+.notice-pinned{
+  display:inline-block;margin-right:8px;padding:2px 7px;background:#173c51;color:#fff;
+  font-size:11px;font-weight:700;vertical-align:2px;
+}
+.notice-important{
+  display:inline-block;margin-right:8px;padding:2px 7px;background:#b42318;color:#fff;
+  font-size:11px;font-weight:700;vertical-align:2px;letter-spacing:.5px;
+}
+.notice-detail{
+  max-width:900px;margin:0 auto;padding:58px 30px 90px;
+}
+.notice-detail-card{
+  background:#fff;border:1px solid #dfe6ea;padding:34px 38px;
+}
+.notice-detail-card h1{font-size:28px;color:#173b50;margin:0 0 10px}
+.notice-detail-card .meta{font-size:14px;color:#89969d;margin-bottom:28px}
+.notice-detail-card p{font-size:16px;line-height:2;color:#586a74;margin:0 0 17px}
+.notice-back{display:inline-block;margin-bottom:22px;color:#355d72;cursor:pointer;font-size:14px}
+
+
+#securityWarning{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(92,0,0,.20), transparent 32%),
+    linear-gradient(180deg,#070707 0%,#0b0b0b 100%);
+  color:#ff2b2b;
+  overflow:auto;
+}
+#securityWarning.show{display:block}
+.warning-topline{
+  height:6px;
+  background:#c40000;
+  box-shadow:0 0 18px rgba(255,0,0,.7);
+}
+.warning-shell{
+  width:min(980px,calc(100% - 48px));
+  margin:0 auto;
+  padding:74px 0 90px;
+}
+.warning-status{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+  letter-spacing:.18em;
+  color:#ff5a5a;
+  margin-bottom:24px;
+}
+.warning-dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#ff1f1f;
+  box-shadow:0 0 16px rgba(255,0,0,.9);
+  animation:warningPulse 1.15s infinite;
+}
+@keyframes warningPulse{
+  0%,100%{opacity:.35;transform:scale(.9)}
+  50%{opacity:1;transform:scale(1.15)}
+}
+.warning-box{
+  border:1px solid #9d1111;
+  background:rgba(28,0,0,.72);
+  box-shadow:0 0 0 1px rgba(255,0,0,.06),0 18px 70px rgba(0,0,0,.55);
+  padding:38px 42px 34px;
+}
+.warning-label{
+  font-size:12px;
+  letter-spacing:.24em;
+  color:#b95555;
+  margin-bottom:10px;
+}
+.warning-title{
+  margin:0;
+  color:#ff2d2d;
+  font-size:34px;
+  letter-spacing:.04em;
+  font-weight:800;
+}
+.warning-sub{
+  margin-top:14px;
+  color:#ff8a8a;
+  font-size:17px;
+  line-height:1.8;
+}
+.warning-log{
+  margin-top:28px;
+  border-top:1px solid #511111;
+  border-bottom:1px solid #511111;
+  padding:18px 0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:14px;
+  line-height:2;
+  color:#c96565;
+}
+.warning-log strong{color:#ff3b3b}
+.warning-danger{
+  margin-top:24px;
+  padding:15px 17px;
+  border-left:4px solid #ff2020;
+  background:rgba(255,0,0,.07);
+  color:#ff6a6a;
+  font-size:15px;
+  line-height:1.8;
+}
+.warning-actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:30px;
+}
+.warning-back{
+  border:1px solid #b11919;
+  background:#220000;
+  color:#ff4d4d;
+  padding:12px 22px;
+  font-size:14px;
+  cursor:pointer;
+}
+.warning-back:hover{
+  background:#3a0000;
+  color:#fff;
+}
+.warning-code{
+  margin-top:18px;
+  color:#6f2c2c;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:12px;
+  letter-spacing:.08em;
+}
+
+.important-notice-title{font-weight:650;}
+</style>
+</head>
+<body>
+  <div class="topbar"><div><div class="brand-cn">栖川科技</div><div class="brand-en">QICHUAN TECHNOLOGY</div></div><div class="top-note">让技术更贴近真实需求</div></div>
+  <div class="nav"><div class="nav-links"><button class="active" data-page="home">首页</button><button data-page="about">公司介绍</button><button data-page="products">公司产品</button><button data-page="notices">公告栏</button></div><div class="search-wrap"><input id="siteSearch" type="text" placeholder="搜索公司信息、产品、公告……"><button onclick="runSearch()">搜索</button></div></div>
+
+  <section class="page active" id="home">
+    <div class="hero"><div class="hero-card"><img src="assets/images/qichuan-company.png" alt="栖川科技总部"><div class="hero-shade"></div><div class="hero-copy"><div class="eyebrow">QICHUAN TECHNOLOGY</div><h1>让技术更贴近真实需求</h1><p>持续探索互联网产品、数字平台与数据技术，为用户提供稳定、便捷且富有连接感的数字体验。</p></div></div></div>
+    <div class="section"><div class="section-head"><h2>栖川科技</h2><span>ABOUT QICHUAN</span></div><p class="lead">栖川科技有限公司成立于2017年，总部位于江渡，是一家专注于互联网产品、数字平台与数据技术研发的科技企业。公司长期围绕用户连接、内容服务、智能推荐与数字协作等方向开展产品研发，通过产品、工程、数据与运营团队的协作，为个人用户及合作机构提供稳定的数字化服务。</p>
+      <p class="lead" style="margin-top:18px;">随着移动互联网与数字内容服务不断发展，栖川科技逐步形成了以社交内容平台、云端协作服务和数字内容工具为核心的产品体系。公司同时与本地高校、行业机构开展实践教学、技术交流和人才培养合作，希望将技术研发与真实使用场景结合起来。</p><div class="stats"><div class="stat"><strong>2017</strong><span>公司成立</span></div><div class="stat"><strong>江渡</strong><span>总部所在地</span></div><div class="stat"><strong>3 大方向</strong><span>互联网产品 · 数字平台 · 数据技术</span></div></div></div>
+  </section>
+
+  <section class="page" id="about"><div class="section"><div class="section-head"><h2>公司介绍</h2><span>COMPANY PROFILE</span></div><p class="lead">栖川科技有限公司成立于2017年，总部位于江渡。公司聚焦互联网服务、数字平台及数据技术研发，通过产品设计、工程研发与持续运营，为个人用户及合作机构提供数字化服务。</p><p class="lead" style="margin-top:18px;">近年来，公司持续与江渡地区高校开展校企交流、实践教学及人才培养合作，并围绕互联网产品、内容服务、平台技术等方向开展行业交流。</p><div class="quote-line">“技术真正的价值，是帮助人做出更好的选择。”</div>
+
+<div class="section-head" style="margin-top:52px;">
+  <h2 style="font-size:25px;">创始人兼首席执行官</h2>
+  <span>FOUNDER & CEO</span>
+</div>
+
+<div class="ceo-card">
+  <div class="ceo-photo">
+    <img src="assets/images/shenchuan.png" alt="沈川"
+      onerror="this.style.display='none';this.parentElement.innerHTML='<div style=&quot;color:#87969e;font-size:15px;text-align:center;padding:50px 20px;&quot;>沈川照片<br><span style=&quot;font-size:12px;&quot;>assets/images/shenchuan.png</span></div>';">
+  </div>
+  <div class="ceo-info">
+    <h3>沈川</h3>
+    <div class="ceo-role">创始人 / 首席执行官（CEO）</div>
+    <p>沈川是栖川科技创始人兼首席执行官，负责公司整体产品战略与长期发展方向。自公司成立以来，他持续推动互联网产品、数字平台与数据技术业务的发展，并多次参与行业交流、高校合作及产品战略相关活动。</p>
+    <p>在公开采访中，沈川长期强调“理解用户”和“降低选择成本”的产品理念。他认为，技术系统应当在信息不断增加的环境中，为用户提供更高效、更贴近个人需求的服务体验。</p>
+  </div>
+</div>
+</div></section>
+
+  <section class="page" id="products"><div class="section"><div class="section-head"><h2>公司产品</h2><span>PRODUCTS & SERVICES</span></div><div class="product-grid"><article class="product"><div class="product-code">SOCIAL PLATFORM</div><h3>回声</h3><div class="slogan">找到真正理解你的人</div><p>面向年轻用户的社交与内容平台，提供即时聊天、动态分享、兴趣社区与个性化内容推荐等服务。平台通过用户主动选择与日常使用行为优化内容分发，希望让用户更快找到感兴趣的人、话题与内容。</p></article><article class="product"><div class="product-code">CLOUD SERVICE</div><h3>栖川云</h3><div class="slogan">让协作更简单</div><p>面向团队与企业场景的云端协作及数据服务平台，提供文件管理、团队空间、项目协同与数据服务能力，帮助不同规模的团队在统一环境中完成信息整理、共享与协作。</p></article><article class="product"><div class="product-code">CONTENT TOOL</div><h3>流光</h3><div class="slogan">连接创作与表达</div><p>面向数字内容创作者与运营团队的内容创作、管理和发布工具，覆盖素材整理、内容排期、协作编辑及多端发布等常用流程，帮助创作者更高效地完成数字内容生产。</p></article></div></div></section>
+
+  <section class="page" id="notices">
+  <div class="section">
+    <div class="section-head">
+      <h2>公告栏</h2>
+      <span>ANNOUNCEMENTS</span>
+    </div>
+    <div class="notice-board">
+      <div class="notice-row">
+        <div class="notice-date">2022-08-12</div>
+        <div class="notice-title"><button onclick="openNotice('echo-web')"><span class="notice-pinned">置顶</span>回声网页版正式上线啦！</button></div>
+      </div>
+      <div class="notice-row">
+        <div class="notice-date">2026-07-22</div>
+        <div class="notice-title"><button onclick="openNotice('cloud')">栖川云服务功能升级公告</button></div>
+      </div>
+      <div class="notice-row">
+        <div class="notice-date">2026-06-10</div>
+        <div class="notice-title"><button onclick="openNotice('recruit')">关于2026年暑期校园招聘安排的通知</button></div>
+      </div>
+      <div class="notice-row">
+        <div class="notice-date">2024-07-18</div>
+        <div class="notice-title"><button onclick="openNotice('personnel')"><span class="notice-important">重要</span><strong class="important-notice-title">关于数据技术部门人员及项目职责调整的通知</strong></button></div>
+      </div>
+      <div class="notice-row">
+        <div class="notice-date">2024-05-20</div>
+        <div class="notice-title"><button onclick="openNotice('campus')">栖川科技开展高校交流与行业分享活动</button></div>
+      </div>
+      <div class="notice-row">
+        <div class="notice-date">2024-03-29</div>
+        <div class="notice-title"><button onclick="openNotice('maintenance')">办公网络维护通知</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="noticeDetail">
+  <div class="notice-detail">
+    <span class="notice-back" onclick="showPage('notices')">← 返回公告栏</span>
+    <div class="notice-detail-card" id="noticeDetailCard"></div>
+  </div>
+</section>
+
+<section class="page" id="searchResults"><div class="search-page"><h1 class="search-title">站内搜索</h1><div class="search-keyword" id="searchKeyword"></div><div id="resultArea"></div></div></section>
+  <footer><span>© 栖川科技有限公司 · QICHUAN TECHNOLOGY</span><span>互联网产品 · 数字平台 · 数据技术</span></footer>
+  
+
+  <script>
+    const pages=document.querySelectorAll('.page');
+    const navButtons=document.querySelectorAll('.nav-links button');
+    function showPage(id){pages.forEach(page=>page.classList.toggle('active',page.id===id));navButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+    navButtons.forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.page)));
+    document.getElementById('siteSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
+
+    const noticeData = {
+      'echo-web': {
+        title: '回声网页版正式上线啦！',
+        meta: '2022-08-12 · 产品公告',
+        body: `
+          <p>为了让用户在电脑端也能更加方便地使用“回声”，回声网页版现已正式开放访问。</p>
+          <p>网页版支持消息、动态、个人主页、关注内容等常用功能，并与移动端账号保持同步。用户可直接使用现有“回声”账号登录，无需重新注册。</p>
+          <p>网页版后续还将根据使用反馈持续优化，部分移动端功能将分阶段开放。</p>
+          <p><strong>请点击官网顶部搜索栏，输入“回声”，即可进入回声网页版访问页面。</strong></p>`
+      },
+      'cloud': {
+        title: '栖川云服务功能升级公告',
+        meta: '2026-07-22 · 服务公告',
+        body: `
+          <p>为提升团队空间与云端文件服务的稳定性，栖川云近期将进行一次功能升级。</p>
+          <p>本次更新主要涉及文件预览、团队权限同步及后台服务优化。升级期间，少量用户可能遇到短暂的页面加载延迟。</p>
+          <p>已保存文件及现有团队数据不会受到影响，相关功能将在维护完成后自动恢复。</p>`
+      },
+      'recruit': {
+        title: '关于2026年暑期校园招聘安排的通知',
+        meta: '2026-06-10 · 人力资源',
+        body: `
+          <p>栖川科技2026年暑期校园招聘现已启动，本次开放产品、研发、设计、测试及运营等方向岗位。</p>
+          <p>招聘流程包括简历筛选、线上测试及面试环节，部分岗位将根据实际情况增加业务交流环节。</p>
+          <p>各批次安排将通过招聘系统及报名邮箱发送，请应聘者留意后续通知。</p>`
+      },
+      'personnel': {
+        title: '关于数据技术部门人员及项目职责调整的通知',
+        meta: '2024-07-18 · 人事与组织',
+        body: `
+          <p>根据公司近期产品研发计划及数据技术部门工作安排，为进一步优化项目协作流程及人员配置，公司将对数据技术部门部分岗位职责与项目人员安排进行调整。具体如下：</p>
+
+          <p><strong>周启明</strong><br>
+          原数据平台组高级开发工程师，调整为数据平台组技术负责人，负责数据服务架构维护及跨项目技术协调工作。</p>
+
+          <p><strong>许宁</strong><br>
+          原数据分析工程师，调整至产品数据组，后续主要负责产品数据分析、指标体系维护及业务数据支持工作。</p>
+
+          <p><strong style="font-weight:800;color:#253946;">顾言</strong><br>
+          原数据技术部门数据工程师。顾言于2021年3月加入栖川科技，任职期间主要参与用户数据处理、推荐系统数据支持及相关技术项目的工程工作。<br><br>
+          经协商，顾言将于<strong>2024年7月18日</strong>起不再担任现有项目相关职务，并于当日完成离职手续。其原负责的项目资料、开发权限及相关工作已按照公司流程完成交接，后续工作由数据技术部门统一安排。</p>
+
+          <p><strong>韩思远</strong><br>
+          原推荐技术组算法工程师，后续将参与核心产品推荐服务的优化工作，负责部分模型测试及工程协作事项。</p>
+
+          <p><strong>赵晨</strong><br>
+          原数据平台组开发工程师，调整至基础服务组，负责内部数据接口及平台服务维护工作。</p>
+
+          <p>本次调整不会影响公司现有产品及服务的正常运行。涉及<strong>“回声”相关的数据服务、推荐系统及技术支持工作</strong>，将按照现有研发计划继续推进。</p>
+
+          <p>部分岗位及历史项目成员信息将根据公司档案管理要求陆续更新。如需查询历史员工公开任职记录，可通过本站顶部搜索栏输入员工姓名进行检索。</p>
+
+          <p style="margin-top:30px;">栖川科技有限公司<br>2024年7月18日</p>`
+      },
+      'campus': {
+        title: '栖川科技开展高校交流与行业分享活动',
+        meta: '2024-05-20 · 企业动态',
+        body: `
+          <p>近期，栖川科技产品与技术团队参与江渡地区高校交流活动，与在校师生围绕互联网产品、内容服务与行业实践等话题进行了分享。</p>
+          <p>活动期间，公司工作人员介绍了产品研发中的常见协作流程，并回答了学生关于实习、产品设计与技术岗位分工等问题。</p>
+          <p>公司表示，后续仍将继续参与高校实践教学与行业交流活动。</p>`
+      },
+      'maintenance': {
+        title: '办公网络维护通知',
+        meta: '2024-03-29 · 行政通知',
+        body: `
+          <p>公司办公网络计划于3月30日凌晨进行例行维护，预计维护时间约两小时。</p>
+          <p>维护期间，内部文件服务、测试环境及部分办公系统可能暂时无法访问。</p>
+          <p>请相关同事提前保存工作内容，并避免在维护时段进行大文件上传或远程同步操作。</p>`
+      }
+    };
+
+    function openNotice(id){
+      const n=noticeData[id];
+      if(!n)return;
+      document.getElementById('noticeDetailCard').innerHTML=
+        `<h1>${n.title}</h1><div class="meta">${n.meta}</div>${n.body}`;
+      showPage('noticeDetail');
+    }
+
+    function runSearch(){
+      const input=document.getElementById('siteSearch');const raw=input.value.trim();const key=raw.toLowerCase().replace(/\s+/g,'');
+      if(!raw){showSearch(raw,'<div class="empty-result">请输入搜索内容。</div>');return;}
+      if(key.includes('e7')){triggerSecurity();return;}
+      if(raw.includes('沈川')){showSearch(raw,`<div class="result-card">
+<h2>专访沈川：让“回声”更早理解用户真正需要什么</h2>
+<div class="result-sub">栖川科技 · 人物专访 · 2024-06-26</div>
+
+<p class="lead">近日，栖川科技创始人兼首席执行官沈川接受采访，围绕“回声”的下一阶段产品方向、数据技术应用以及公司内部研发调整进行了交流。</p>
+
+<p class="lead" style="margin-top:17px;">沈川表示，公司近期推进的一项内部技术项目已经完成多个阶段性测试，部分能力正在逐步接入“回声”的推荐与内容服务体系。新方案不会改变用户熟悉的使用方式，而是希望让平台在用户主动表达需求之前，就能够更准确地判断哪些内容更值得被优先呈现。</p>
+
+<div class="quote-line" style="margin-top:22px;">“好的产品不应该要求用户每一次都重新说明自己想要什么。真正成熟的技术，应该学会理解那些没有被说出来的选择。”</div>
+
+<p class="lead" style="margin-top:19px;">他将这一变化称为“回声体验的一次自然升级”。在沈川看来，推荐系统不只是把用户可能喜欢的内容排在前面，更重要的是减少无效信息，让产品逐渐形成对用户长期偏好的理解。</p>
+
+<p class="lead" style="margin-top:17px;">“我们并不是替用户做决定。”沈川表示，“我们只是把更合适的答案提前放到他们面前。选择仍然属于用户，只是过程会变得更简单。”</p>
+
+<div style="margin-top:26px;padding:22px 24px;background:#e7ecef;border-left:5px solid #26323a;">
+<p class="lead" style="margin:0;color:#344750;"><strong>谈及项目推进过程中出现的组织变化，沈川表示，公司将在2024年对部分数据技术、推荐系统及产品岗位进行职责调整，重新划分项目成员的工作范围，并强化核心产品与数据团队之间的协作。</strong></p>
+<p class="lead" style="margin-top:15px;color:#455861;">他表示，随着相关技术逐步进入“回声”的实际产品体系，原有研发分工也需要随项目阶段同步调整。部分人员的职责、项目归属及后续安排将由公司根据实际推进情况重新确定。</p>
+<p class="lead" style="margin-top:15px;color:#455861;">相关人员调整属于项目进入新阶段后的正常安排，不会影响“回声”的现有服务。新的技术能力将继续以用户体验为核心，并在后续版本中逐步完善。</p>
+</div>
+</div>`);return;}
+      if(raw.includes('栖川云')){showSearch(raw,`<div class="result-card"><h2>栖川云</h2><div class="result-sub">产品状态：开发中</div><p class="lead">栖川云目前仍处于开发与内部测试阶段，暂未向公众开放使用。</p></div>`);return;}
+      if(raw.includes('流光')){showSearch(raw,`<div class="result-card"><h2>流光</h2><div class="result-sub">产品状态：开发中</div><p class="lead">流光目前仍处于产品开发阶段，相关功能与公开上线时间尚未公布。</p></div>`);return;}
+      if(raw.includes('顾言')){showSearch(raw,`<div class="result-card"><h2>顾言</h2><div class="result-sub">历史员工公开任职记录</div><div class="info-list"><strong>原职位</strong><span>数据工程师</span><strong>所属部门</strong><span>数据技术部门</span><strong>任职时间</strong><span>2021.03 – 2024.07</span><strong>状态</strong><span>已离职</span><strong>项目经历</strong><span>曾参与推荐系统、用户数据处理及内部 <span class="e7-tag">E7</span> 项目的部分数据工程工作。</span></div></div>`);return;}
+      if(raw.includes('回声')){showSearch(raw,`<div class="result-card go-card"><h2>回声网页版</h2><p>您即将离开栖川科技官方网站，前往回声网页版。回声网页版由栖川科技有限公司提供服务。</p><div class="action-row"><button class="action secondary" onclick="showPage('home')">取消</button><button class="action" onclick="window.location.href='huisheng.html'">确认前往</button></div></div>`);return;}
+      if(raw.includes('栖川')||raw.includes('公司')){showSearch(raw,`<div class="result-card"><h2>栖川科技有限公司</h2><div class="result-sub">公司公开信息</div><p class="lead">成立于2017年，总部位于江渡，主要从事互联网产品、数字平台及数据技术相关业务。</p></div>`);return;}
+      showSearch(raw,'<div class="empty-result">未找到与该关键词相关的公开信息。</div>');
+    }
+    function showSearch(keyword,content){document.getElementById('searchKeyword').textContent=keyword?`搜索关键词：${keyword}`:'';document.getElementById('resultArea').innerHTML=content;showPage('searchResults');}
+    function triggerSecurity(){document.getElementById('securityWarning').classList.add('show');}
+    function closeSecurityWarning(){
+      document.getElementById('securityWarning').classList.remove('show');
+      showPage('home');
+      document.getElementById('siteSearch').value='';
+    }
+  </script>
+
+  <div id="securityWarning">
+    <div class="warning-topline"></div>
+    <div class="warning-shell">
+      <div class="warning-status">
+        <span class="warning-dot"></span>
+        SECURITY EVENT / ACTIVE
+      </div>
+
+      <div class="warning-box">
+        <div class="warning-label">栖川科技 · 内部权限安全系统</div>
+        <h1 class="warning-title">回声不会忘记</h1>
+        <h1 class="warning-title">回声不会忘记</h1>
+        <h1 class="warning-title">回声不会忘记</h1>
+
+        <div class="warning-sub">
+          当前账户正在尝试访问不属于公开网站权限范围的内部标识。
+          请求已被安全策略阻断。
+        </div>
+
+        <div class="warning-log">
+          <div>QUERY TARGET&nbsp;&nbsp;&nbsp; <strong>E7</strong></div>
+          <div>ACCESS LEVEL&nbsp;&nbsp;&nbsp; INTERNAL / RESTRICTED</div>
+          <div>ACCOUNT STATUS&nbsp;&nbsp; UNRECOGNIZED</div>
+          <div>REQUEST RESULT&nbsp;&nbsp; <strong>DENIED</strong></div>
+          <div>SECURITY LOG&nbsp;&nbsp;&nbsp; RECORDED</div>
+        </div>
+
+        <div class="warning-danger">
+          <strong>不明账户试图访问公司内部权限。</strong><br>
+          本次查询已进入安全记录。继续尝试访问受限内容可能触发进一步的账户与设备审查。
+        </div>
+
+        <div class="warning-code">
+          EVENT CLASS: PERMISSION_BREACH_ATTEMPT
+        </div>
+
+        <div class="warning-actions">
+          <button class="warning-back" onclick="closeSecurityWarning()">返回公开网站</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

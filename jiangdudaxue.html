@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江渡大学</title>
+
+<style>
+:root{
+  --navy:#173f63;
+  --navy2:#245f8f;
+  --paper:#ffffff;
+  --bg:#f4f6f8;
+  --ink:#273540;
+  --muted:#76858f;
+  --line:#dfe6ea;
+  --soft:#edf3f7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit}
+body{overflow-x:hidden}
+.browser{min-height:100vh}
+.chrome{display:none}
+
+.school-head{background:#fff;border-top:7px solid var(--navy);border-bottom:1px solid var(--line)}
+.school-top{max-width:1180px;margin:auto;padding:22px 24px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:15px}
+.seal{width:58px;height:58px;border:2px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;position:relative}
+.seal:after{content:"";position:absolute;inset:6px;border:1px solid #809bb0;border-radius:50%}
+.brand-cn{font-size:29px;font-weight:700;letter-spacing:5px;color:var(--navy)}
+.brand-en{font-size:10px;letter-spacing:2.6px;color:#7c8b96;margin-top:4px}
+.motto{font-size:13px;letter-spacing:3px;color:#546f83}
+
+.mainnav{background:#fff;border-top:1px solid #edf1f3;box-shadow:0 2px 7px rgba(25,45,60,.04)}
+.navinner{max-width:1180px;margin:auto;padding:0 24px;display:flex}
+.navbtn{height:52px;padding:0 28px;border:0;background:transparent;color:#394b58;cursor:pointer;font-size:14px;position:relative}
+.navbtn:after{content:"";position:absolute;bottom:0;left:50%;right:50%;height:3px;background:var(--navy);transition:.18s}
+.navbtn:hover,.navbtn.active{color:var(--navy)}
+.navbtn:hover:after,.navbtn.active:after{left:24px;right:24px}
+
+.page{display:none}
+.page.active{display:block}
+.wrap{max-width:1180px;margin:auto;padding:36px 24px 64px}
+.hero{background:#fff}
+.hero-inner{max-width:1180px;margin:auto;padding:28px 24px 0;position:relative}
+.hero-inner:before{content:"";display:block;height:470px;background:url("assets/images/jiangdu-campus.png") center/cover no-repeat;box-shadow:0 10px 30px rgba(24,53,77,.13)}
+.hero-small{position:absolute;left:70px;bottom:112px;color:#fff;font-size:11px;letter-spacing:4px;z-index:2}
+.hero h1{position:absolute;left:70px;bottom:58px;color:#fff;font-size:34px;letter-spacing:6px;margin:0;z-index:2;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hero p{position:absolute;left:70px;bottom:29px;color:rgba(255,255,255,.9);font-size:13px;margin:0;z-index:2}
+.hero-inner:after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:155px;background:linear-gradient(transparent,rgba(8,31,50,.82));pointer-events:none}
+
+.section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}
+.section-title h2{margin:0;color:#1d486d;font-size:21px}
+.section-title span{font-size:10px;letter-spacing:1px;color:#96a3ab}
+.card{background:#fff;border:0;border-top:3px solid var(--navy);border-radius:0;box-shadow:0 2px 12px rgba(31,54,70,.05)}
+.grid2{display:grid;grid-template-columns:1.7fr .9fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.muted{color:#87949b}
+
+.home-news{padding:4px 24px 12px}
+.home-item{padding:16px 0;border-bottom:1px solid #edf1f3}
+.home-item:last-child{border-bottom:0}
+.date{font-size:10px;color:#99a5ac;margin-bottom:5px}
+.title{font-size:13px;color:#354d5b;line-height:1.55}
+.desc{font-size:11px;color:#85929a;line-height:1.7;margin-top:4px}
+.quick{padding:10px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-row{min-height:88px;background:#f4f8fb;border:1px solid #e0e9ef;padding:16px;display:flex;flex-direction:column;justify-content:center}
+.quick-row strong{display:block;font-size:13px;color:#2e5571;margin-bottom:5px}
+.quick-row span{font-size:10px;color:#86939b}
+
+.prose{padding:32px 36px;line-height:2.1;color:#53636c;font-size:14px;border-left:5px solid var(--navy);border-top:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dfe7ec;margin-top:26px}
+.stat{background:#fff;border:0;border-radius:0;padding:24px;text-align:center}
+.stat b{display:block;font-size:25px;color:#1b4d75;margin-bottom:5px}
+.stat span{font-size:11px;color:#8b98a0}
+
+.major{padding:24px;background:#fff;border:1px solid var(--line);border-radius:0;box-shadow:none;position:relative;min-height:178px}
+.major:before{content:"";position:absolute;left:0;top:0;width:4px;height:44px;background:var(--navy)}
+.major h3{font-size:17px;color:#244f70;margin:0 0 10px}
+.major p{font-size:12px;line-height:1.85;color:#75838c;margin:0}
+.tag{display:inline-block;margin-top:15px;padding:5px 9px;background:#eef4f8;color:#426884;border-radius:0;font-size:10px}
+
+.news-layout{background:#fff;border-top:3px solid var(--navy)}
+.news-card{background:#fff;border:0;border-bottom:1px solid #edf1f3;border-radius:0;padding:20px 24px;cursor:pointer;transition:.15s;box-shadow:none}
+.news-card:hover{transform:none;background:#f8fafc;box-shadow:none}
+.star{display:inline-block;font-size:10px;color:#8a6a21;background:#fbf6e8;border:1px solid #eadfb9;border-radius:0;padding:4px 8px;margin-bottom:9px}
+.news-card h3{font-size:14px;color:#304e60;margin:0 0 6px}
+.news-card p{font-size:11px;color:#87939b;line-height:1.7;margin:0}
+.news-card .meta{font-size:10px;color:#9da8ae;margin-top:9px}
+.article{display:none;background:#fff;border:0;border-top:3px solid var(--navy);border-radius:0;padding:36px 42px}
+.article.active{display:block}
+.article h2{font-size:24px;color:#1d4668;margin:0 0 8px}
+.article .article-meta{font-size:11px;color:#929fa7;padding-bottom:18px;border-bottom:1px solid #e9eef1;margin-bottom:22px}
+.article p{font-size:14px;line-height:2;color:#53626b}
+.article-image{margin:24px 0}
+.article-image img{display:block;width:100%;max-height:560px;object-fit:cover;background:#eef2f4}
+.article-image figcaption{padding:9px 2px 0;font-size:10px;color:#8a979f;line-height:1.6}
+.work-photo{display:block;width:100%;max-height:620px;object-fit:cover;margin:18px 0;background:#eef2f4}
+.backlink{display:inline-block;margin-bottom:20px;color:#376485;font-size:12px;cursor:pointer}
+
+.media-hero{background:var(--navy);border:0;border-radius:0;padding:26px 28px;color:#fff;margin-bottom:24px}
+.media-hero h2{font-size:22px;color:#fff;margin:0 0 8px}
+.media-hero p{font-size:11px;color:rgba(255,255,255,.75);margin:0 0 18px}
+.searchline{display:flex;gap:8px;max-width:520px}
+.searchline input{flex:1;height:40px;border:0;border-radius:0;background:#fff;padding:0 12px;outline:none}
+.searchline button{height:40px;padding:0 18px;border:1px solid rgba(255,255,255,.5);border-radius:0;background:transparent;color:#fff;cursor:pointer}
+.search-msg{font-size:10px;color:rgba(255,255,255,.7);margin-top:9px;min-height:16px}
+.media-feed{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.media-post{background:#fff;border:1px solid var(--line);border-radius:0;padding:19px;min-height:116px}
+.media-post .kind{font-size:10px;color:#7c9099;margin-bottom:8px}
+.media-post h3{font-size:14px;color:#345360;margin:0 0 8px}
+.media-post p{font-size:11px;color:#859198;margin:0}
+.student{display:none}
+.student.active{display:block}
+.profile{display:flex;gap:18px;align-items:center;background:#fff;border:0;border-left:5px solid var(--navy);border-radius:0;padding:22px;margin-bottom:18px}
+.avatar{width:58px;height:58px;border-radius:0;background:#e8f0f5;color:#315d7a;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
+.profile h3{margin:0 0 6px;font-size:18px;color:#284d5d}
+.profile p{margin:3px 0;font-size:11px;color:#819097}
+.work{background:#fff;border:0;border-bottom:1px solid #e8edf0;border-radius:0;padding:18px 22px;cursor:pointer}
+.work:hover{background:#f8fafc;box-shadow:none}
+.work .kind{font-size:10px;color:#83939a;margin-bottom:7px}
+.work h4{font-size:14px;color:#315362;margin:0 0 6px}
+.work p{font-size:11px;color:#849198;margin:0}
+.work-detail{display:none;background:#fff;border:0;border-top:3px solid var(--navy);border-radius:0;padding:32px 36px}
+.work-detail.active{display:block}
+.photo-placeholder{height:320px;border-radius:0;background:linear-gradient(180deg,#9ab0ba 0%,#d5c1a2 54%,#5d6e69 55%,#273d43 100%);display:flex;align-items:end;justify-content:center;padding:20px;color:#fff;margin:18px 0}
+.quote{background:#f4f7f9;border-left:4px solid #4c7896;padding:15px 17px;margin:16px 0;font-size:13px;line-height:1.9;color:#55656f}
+
+.footer{background:#143754;border-top:0;color:#dce5eb;padding:28px 24px;text-align:center;font-size:10px}
+
+@media(max-width:800px){
+  .grid2,.grid3,.media-feed{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .motto{display:none}
+  .navinner{overflow-x:auto}
+  .navbtn{padding:0 16px;white-space:nowrap}
+  .hero-inner:before{height:340px}
+  .hero h1{left:45px;font-size:28px}
+  .hero-small,.hero p{left:45px}
+}
+
+    /* 临时调整：新闻 / 采访 / 校媒内容字体放大，文章图片缩小 */
+    .article p,
+    .work-detail p {
+      font-size: 16px !important;
+      line-height: 2 !important;
+    }
+
+    .article .article-meta,
+    .work-detail .article-meta {
+      font-size: 14px !important;
+    }
+
+    .article h2,
+    .work-detail h2 {
+      font-size: 28px !important;
+      line-height: 1.35 !important;
+    }
+
+    .article h3,
+    .work-detail h3 {
+      font-size: 19px !important;
+    }
+
+    .article .quote,
+    .work-detail .quote {
+      font-size: 16px !important;
+      line-height: 2 !important;
+    }
+
+    .article-image {
+      max-width: 680px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    .article-image img {
+      width: 100% !important;
+      max-height: 390px !important;
+      object-fit: cover !important;
+    }
+
+    .work-photo {
+      display: block !important;
+      width: min(100%, 620px) !important;
+      max-height: 380px !important;
+      object-fit: cover !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    .article-image figcaption {
+      font-size: 13px !important;
+    }
+
+  </style>
+
+</head>
+<body>
+<div class="browser">
+  <div class="chrome">
+    <div class="tabbar">
+      <div class="tab"><span class="dot"></span><span id="tabTitle">江渡大学</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="toolbtn" onclick="history.back()">←</button>
+      <button class="toolbtn" onclick="location.reload()">↻</button>
+      <div class="address"><strong id="addressName">江渡大学</strong><span id="addressPath"> /</span></div>
+    </div>
+  </div>
+
+  <header class="school-head">
+    <div class="school-top">
+      <div class="brand">
+        <div class="seal">江</div>
+        <div>
+          <div class="brand-cn">江渡大学</div>
+          <div class="brand-en">JIANGDU UNIVERSITY</div>
+        </div>
+      </div>
+      <div class="motto">笃学致远 · 明德至善</div>
+    </div>
+    <div class="mainnav">
+      <div class="navinner">
+        <button class="navbtn active" data-page="home">首页</button>
+        <button class="navbtn" data-page="about">学校概况</button>
+        <button class="navbtn" data-page="majors">院系专业</button>
+        <button class="navbtn" data-page="news">校园新闻</button>
+        <button class="navbtn" data-page="partners">合作伙伴</button>
+        <button class="navbtn" data-page="media">校媒中心</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1 首页 -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-small">JIANGDU UNIVERSITY</div>
+        <h1>笃学致远 · 明德至善</h1>
+        <p>江渡大学坚持立德树人，推进人才培养、学术研究与社会服务协同发展，为学生提供开放、多元的学习与实践环境。</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="grid2">
+        <section class="card">
+          <div class="section-title" style="padding:20px 22px 0"><h2>校园动态</h2><span>更多</span></div>
+          <div class="home-news">
+            <div class="home-item"><div class="date">2026-08-28</div><div class="title">江渡大学举行2026级新生报到工作协调会</div><div class="desc">学校相关部门就迎新安排、校园服务与新生入学保障工作进行部署。</div></div>
+            <div class="home-item"><div class="date">2026-08-21</div><div class="title">暑期社会实践项目成果展示活动顺利举行</div><div class="desc">多个学院学生团队分享暑期社会实践与调研成果。</div></div>
+            <div class="home-item"><div class="date">2026-08-12</div><div class="title">图书馆公布秋季学期开放安排</div><div class="desc">新学期部分阅览区域开放时间调整。</div></div>
+            <div class="home-item"><div class="date">2026-08-03</div><div class="title">校园网络维护通知</div><div class="desc">部分教学楼将在夜间进行网络设备维护。</div></div>
+            <div class="home-item"><div class="date">2026-07-26</div><div class="title">2026年秋季学期校历发布</div><div class="desc">新学期教学周、考试周及节假日安排现已公布。</div></div>
+          </div>
+        </section>
+        <aside class="card">
+          <div class="section-title" style="padding:20px 20px 0"><h2>快速入口</h2></div>
+          <div class="quick">
+            <div class="quick-row"><strong>教务系统</strong><span>课程与成绩查询</span></div>
+            <div class="quick-row"><strong>图书馆</strong><span>馆藏与电子资源</span></div>
+            <div class="quick-row"><strong>招生就业</strong><span>招生、实习与就业服务</span></div>
+            <div class="quick-row"><strong>校园服务</strong><span>办事指南与生活服务</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 学校概况 -->
+  <section class="page" id="about">
+    <div class="wrap">
+      <div class="section-title"><h2>学校概况</h2><span>ABOUT JIANGDU UNIVERSITY</span></div>
+      <div class="card prose">
+        江渡大学是一所位于江渡市的综合性高等院校，设有多个本科与研究生培养单位，涵盖人文、传媒、理工、商科、建筑与设计等学科领域。
+        <br><br>
+        学校长期重视实践教学与跨学科培养，积极推动学生参与社会调研、专业实践、学术交流与创新项目，并与江渡本地机构、企业及公共文化单位建立长期合作。
+        <br><br>
+        江渡大学坚持“笃学致远，明德至善”的育人理念，鼓励学生在专业学习之外主动观察社会、理解现实，并将所学知识用于真实问题。
+      </div>
+      <div class="stats">
+        <div class="stat"><b>18</b><span>教学学院</span></div>
+        <div class="stat"><b>72</b><span>本科专业</span></div>
+        <div class="stat"><b>20,000+</b><span>在校学生</span></div>
+        <div class="stat"><b>40+</b><span>实践合作单位</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 院系专业 -->
+  <section class="page" id="majors">
+    <div class="wrap">
+      <div class="section-title"><h2>优势学科与专业领域</h2><span>ACADEMIC AREAS</span></div>
+      <div class="grid3">
+        <div class="card major"><h3>计算机与信息技术</h3><p>涵盖软件工程、人工智能、数据科学与网络技术等方向，重视工程实践与应用能力培养。</p><span class="tag">重点建设领域</span></div>
+        <div class="card major"><h3>人文与传媒</h3><p>涵盖新闻学、网络与新媒体、数字内容创作与传播等方向，强调采访、写作、影像与社会观察能力。</p><span class="tag">特色学科</span></div>
+        <div class="card major"><h3>商科与管理</h3><p>涵盖工商管理、市场营销、金融与商业分析等方向，注重案例教学与企业实践。</p><span class="tag">实践型培养</span></div>
+        <div class="card major"><h3>建筑与城市设计</h3><p>涵盖建筑设计、城市规划、环境设计等方向，关注城市更新与公共空间研究。</p><span class="tag">优势学科</span></div>
+        <div class="card major"><h3>基础科学</h3><p>涵盖数学、应用统计与物理等领域，为跨学科研究与工程应用提供基础支撑。</p><span class="tag">基础学科</span></div>
+        <div class="card major"><h3>艺术与数字创意</h3><p>涵盖视觉设计、数字影像与交互媒体等方向，鼓励学生参与创作、展览与跨专业项目。</p><span class="tag">创新实践</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 校园新闻 -->
+  <section class="page" id="news">
+    <div class="wrap">
+      <div id="newsList">
+        <div class="section-title"><h2>校园新闻</h2><span>NEWS & HONORS</span></div>
+        <div class="news-layout">
+          <div class="news-card" onclick="openArticle('award')">
+            <div class="star">★ 重点动态</div>
+            <h3>我校学生作品在江渡市大学生摄影作品评选中获奖</h3>
+            <p>多名学生作品在本年度大学生摄影作品评选中获奖，人文与传媒学院学生作品入选。</p>
+            <div class="meta">2024-06-03 · 学生工作处</div>
+          </div>
+          <div class="news-card">
+            <div class="star">★ 重点动态</div>
+            <h3>我校学生团队在全国大学生创新实践竞赛中获一等奖</h3>
+            <p>项目团队围绕城市公共服务与数字化应用完成实践成果展示。</p>
+            <div class="meta">2025-11-18 · 创新创业中心</div>
+          </div>
+          <div class="news-card" onclick="openArticle('exchange')">
+            <div class="star">★ 重点动态</div>
+            <h3>人文与传媒学院开展2024年校企交流采访活动</h3>
+            <p>学院组织新闻学学生参与企业交流与采访实践，进一步拓展专业实践渠道。</p>
+            <div class="meta">2024-05-16 · 人文与传媒学院</div>
+          </div>
+          <div class="news-card">
+            <div class="star">★ 重点动态</div>
+            <h3>我校与江渡市融媒体中心共建实践教学基地</h3>
+            <p>双方将在学生实践、行业交流与内容创作等方面开展长期合作。</p>
+            <div class="meta">2024-04-09 · 对外合作处</div>
+          </div>
+          <div class="news-card">
+            <h3>春季运动会圆满结束</h3>
+            <p>来自各学院的学生代表参加田径、团体与趣味项目比赛。</p>
+            <div class="meta">2024-04-26 · 校团委</div>
+          </div>
+          <div class="news-card">
+            <h3>图书馆开展“阅读与城市”主题分享会</h3>
+            <p>活动邀请教师与学生围绕城市书写与公共阅读展开交流。</p>
+            <div class="meta">2024-03-22 · 图书馆</div>
+          </div>
+        </div>
+      </div>
+
+      <article class="article" id="article-award">
+        <span class="backlink" onclick="closeArticle()">← 返回校园新闻</span>
+        <h2>我校学生作品在江渡市大学生摄影作品评选中获奖</h2>
+        <div class="article-meta">2024-06-03 · 学生工作处</div>
+
+        <p>近日，江渡市大学生摄影作品评选结果公布，我校多名学生作品获奖。参赛作品围绕城市生活、校园记录与青年视角等主题展开，通过摄影语言呈现学生对日常环境与社会生活的观察。</p>
+
+        <p>其中，人文与传媒学院新闻学专业2022级学生<strong>林沐</strong>的摄影作品《日出》获二等奖。作品以清晨自然光线为主要视觉元素，通过简洁的画面构图记录城市逐渐苏醒的瞬间。评审认为，作品在光线、层次与情绪表达方面具有较完整的个人观察，能够在普通生活场景中捕捉具有感染力的片刻。</p>
+
+        <p>林沐表示，摄影一直是自己在新闻学习之外长期坚持的兴趣。与课堂采访和文字写作相比，摄影让她能够用另一种方式保存一些很容易被忽略的瞬间。为了等到合适的光线，她常常需要提前很久出发，也拍过许多最终没有采用的照片。</p>
+
+        <div class="quote">
+          “知道《日出》获奖的时候，我真的特别开心。对我来说，这可能是到现在为止最开心的一天。不是因为拿到了一个奖，而是突然觉得，自己之前花过的时间、等过的光线、拍坏过的那些照片，好像都没有白费。第一次觉得，自己的努力真的得到了回报。”
+          <br><br>
+          —— 林沐
+        </div>
+
+        <p>她说，这次获奖让自己更加确定，记录本身就是一件值得长期坚持的事情。无论是新闻采访、校园写作还是摄影创作，真正让她感兴趣的始终是那些容易被忽略、但值得留下的人和瞬间。</p>
+
+        <p>学院教师表示，新闻学专业鼓励学生在文字采访之外尝试摄影、影像与数字内容等多种表达方式，在实际创作中提高观察能力与叙事能力。此次获奖也是学生将专业学习与个人兴趣结合的一次积极实践。</p>
+
+        <p><strong>获奖作品及学生相关创作详见校媒中心。</strong></p>
+      </article>
+
+      <article class="article" id="article-exchange">
+        <span class="backlink" onclick="closeArticle()">← 返回校园新闻</span>
+        <h2>人文与传媒学院开展2024年校企交流采访活动</h2>
+        <div class="article-meta">2024-05-16 · 人文与传媒学院</div>
+
+        <p>为进一步拓展学生专业实践渠道，提升新闻学专业学生的采访、观察与行业沟通能力，5月16日下午，人文与传媒学院组织开展2024年校企交流采访活动。学院新闻学专业学生代表及指导教师参加活动，并与企业从业人员围绕互联网行业发展、数字产品与青年人才培养等话题展开交流。</p>
+
+        <figure class="article-image">
+          <img src="assets/images/conference.png" alt="江渡大学与栖川科技交流会现场">
+          <figcaption>江渡大学与栖川科技交流会现场</figcaption>
+        </figure>
+
+        <p>本次活动邀请<strong>栖川科技有限公司</strong>相关负责人及业务人员参与。交流环节中，企业代表介绍了公司的发展情况、互联网产品研发流程以及数字平台在内容服务和用户连接等方面的应用，并结合实际项目分享了产品设计、技术研发与运营协作中的工作经验。</p>
+
+        <p>在自由交流与采访环节，学生围绕互联网产品如何理解用户需求、个性化内容服务的发展趋势、技术团队与产品团队之间的协作方式等问题进行了提问。企业代表结合行业实践作出回应，并鼓励新闻与传媒专业学生在关注技术发展的同时，继续保持对用户体验、社会变化与信息传播方式的观察。</p>
+
+        <figure class="article-image">
+          <img src="assets/images/guyan-linmu.png" alt="林沐与栖川科技工作人员交流">
+          <figcaption>新闻学专业2022级学生林沐与栖川科技工作人员进行交流</figcaption>
+        </figure>
+
+        <p>新闻学专业2022级学生<strong>林沐</strong>等参与了现场采访与资料整理。活动过程中，学生根据各自选题与企业代表进行进一步交流，并记录相关采访内容，为后续课程实践和校媒作品整理积累素材。</p>
+
+        <p>学院指导教师表示，校企交流采访活动不仅是课堂采访训练的延伸，也为学生理解真实行业环境提供了机会。通过面对面的采访与讨论，学生能够将新闻采访、资料整理和专题写作等专业能力应用到具体场景中，并在实践中形成更加完整的问题意识。</p>
+
+        <p>活动结束后，参与学生将结合现场记录完成采访整理与相关实践作品，部分内容将由<strong>江渡大学校媒中心</strong>整理归档。</p>
+      </article>
+    </div>
+  </section>
+
+
+  <!-- 合作伙伴 -->
+  <section class="page" id="partners">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>合作伙伴</h2>
+          <p>江渡大学持续推进产学研合作，与多家企事业单位建立实践教学、人才培养及科研交流合作关系。</p>
+        </div>
+      </div>
+
+      <div style="max-width:760px;margin:38px auto 0;">
+        <div style="border-top:3px solid #183f66;padding:28px 0 10px;">
+          <h3 style="font-size:22px;color:#173f63;margin:0 0 8px;">合作伙伴查询</h3>
+          <p style="font-size:15px;color:#687982;margin:0 0 20px;">请搜索我们的合作伙伴</p>
+
+          <div style="display:flex;gap:10px;">
+            <input id="partnerSearch"
+                   type="text"
+                   placeholder="请输入合作单位名称"
+                   onkeydown="if(event.key==='Enter')searchPartner()"
+                   style="flex:1;padding:13px 15px;border:1px solid #bcc8cf;font-size:15px;outline:none;">
+            <button onclick="searchPartner()"
+                    style="padding:0 28px;border:0;background:#173f63;color:white;font-size:15px;cursor:pointer;">
+              搜索
+            </button>
+          </div>
+
+          <div id="partnerResult" style="margin-top:26px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 校媒 -->
+  <section class="page" id="media">
+    <div class="wrap">
+      <div class="media-hero">
+        <h2>江渡大学校媒中心</h2>
+        <p>学生作品、校园记录、采访与专题内容归档平台</p>
+        <div class="searchline">
+          <input id="studentSearch" maxlength="20" placeholder="输入学生学号查询作品" onkeydown="if(event.key==='Enter')searchStudent()">
+          <button onclick="searchStudent()">查询</button>
+        </div>
+        <div class="search-msg" id="searchMsg">仅支持学生学号检索</div>
+      </div>
+
+      <div id="mediaDefault">
+        <div class="section-title"><h2>近期内容</h2><span>STUDENT MEDIA</span></div>
+        <div class="media-feed">
+          <div class="media-post"><div class="kind">校园</div><h3>毕业之前，我们最后一次走过南门</h3><p>作者：许言 · 校园记录</p></div>
+          <div class="media-post"><div class="kind">城市</div><h3>江渡旧城区的一天</h3><p>作者：赵宁 · 城市观察</p></div>
+          <div class="media-post"><div class="kind">摄影</div><h3>雨后的操场</h3><p>作者：陈嘉 · 摄影记录</p></div>
+          <div class="media-post"><div class="kind">采访</div><h3>社团招新季：那些第一次站上舞台的人</h3><p>作者：周遥 · 人物采访</p></div>
+          <div class="media-post"><div class="kind">评论</div><h3>短视频之后，我们还会认真读完一篇文章吗</h3><p>作者：林琪 · 学生评论</p></div>
+          <div class="media-post"><div class="kind">校园</div><h3>凌晨一点的自习室</h3><p>作者：韩潇 · 校园记录</p></div>
+        </div>
+      </div>
+
+      <div class="student" id="studentResult">
+        <div class="profile">
+          <div class="avatar">林</div>
+          <div>
+            <h3>林沐</h3>
+            <p>学号：2022043158</p>
+            <p>人文与传媒学院 · 新闻学 · 2022级</p>
+          </div>
+        </div>
+
+        <div class="section-title"><h2>参与作品</h2><span>ARCHIVE</span></div>
+
+        <div class="work" onclick="openWork('sunrise')">
+          <div class="kind">摄影 · 获奖作品</div>
+          <h4>《日出》</h4>
+          <p>江渡市大学生摄影作品评选 · 二等奖</p>
+        </div>
+
+        <div class="work" onclick="openWork('0516')">
+          <div class="kind">采访整理</div>
+          <h4>《0516采访整理》</h4>
+          <p>校企交流采访活动记录</p>
+        </div>
+
+        <div class="work" onclick="openWork('echo')">
+          <div class="kind">专题 / 评论</div>
+          <h4>《推荐越来越懂我们了吗？》</h4>
+          <p>关于社交平台个性化推荐的一次学生观察</p>
+        </div>
+
+        <div class="work">
+          <div class="kind">校园新闻</div>
+          <h4>《社团文化节开幕，学生社团集中展示》</h4>
+          <p>校园活动报道</p>
+        </div>
+
+        <div class="work">
+          <div class="kind">城市记录</div>
+          <h4>《旧城区的最后一家录像厅》</h4>
+          <p>城市生活观察</p>
+        </div>
+
+        <div class="work">
+          <div class="kind">摄影</div>
+          <h4>《雨后的南门》</h4>
+          <p>校园摄影记录</p>
+        </div>
+      </div>
+
+      <div class="work-detail" id="work-sunrise">
+        <span class="backlink" onclick="closeWork()">← 返回林沐的作品</span>
+        <h2>《日出》</h2>
+        <div class="article-meta">作者：林沐 · 摄影作品</div>
+        <img class="work-photo" src="assets/images/sunrise.png" alt="林沐摄影作品《日出》">
+        <p style="font-size:13px;line-height:1.9;color:#66757c">江渡市大学生摄影作品评选 · 二等奖</p>
+      </div>
+
+      <div class="work-detail" id="work-0516">
+        <span class="backlink" onclick="closeWork()">← 返回林沐的作品</span>
+        <h2>《0516采访整理》</h2>
+        <div class="article-meta">林沐 · 校企交流采访记录</div>
+        <p>采访对象：栖川科技工作人员</p>
+        <div class="quote">
+          林沐：顾工，现在很多平台都在做个性化推荐，回声和其他平台相比，最主要的区别是什么？<br><br>
+          顾*：推荐本身没有那么神秘。用户使用得越久，系统能够参考的信息越多，结果自然会更接近他的兴趣。<br><br>
+          林沐：所以用户在平台上的行为都会影响推荐？<br><br>
+          顾*：一部分会。浏览、互动、关注这些都会成为参考，不过不同功能的处理方式不一样。<br><br>
+          林沐：那会不会出现一种情况——平台比用户自己更早发现他的兴趣变化？<br><br>
+          顾*：（笑）这个问题比较像你们新闻专业会问的。技术上，我们只是从已有行为里找规律。<br><br>
+          林沐：但如果这个规律越来越准确，用户是不是也应该知道平台是怎么得出这个判断的？<br><br>
+
+          林沐：好的，今天的问题差不多就是这些，谢谢顾工参加我们的采访。<br><br>
+          顾*：没事，希望能对你们的整理有帮助。<br><br>
+          林沐：您平时用回声吗？<br><br>
+          顾*：用的。<br><br>
+          林沐：那之后如果还有需要补充的内容，可以再联系您吗？我的回声号是 <strong>mumian_47</strong>。
+        </div>
+        
+      </div>
+
+      <div class="work-detail" id="work-echo">
+        <span class="backlink" onclick="closeWork()">← 返回林沐的作品</span>
+        <h2>《推荐越来越懂我们了吗？》</h2>
+        <div class="article-meta">林沐 · 学生评论</div>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          打开一个使用了很久的社交平台，我们往往不需要主动搜索太多内容。首页已经知道我们最近在看什么、喜欢什么类型的话题，也知道哪些内容更容易让我们停下来。个性化推荐已经成为许多互联网产品最常见的功能之一，而对用户来说，它最直观的变化或许只有一句话：推荐好像越来越懂我了。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          回声是一个很典型的例子。作为目前年轻用户中使用较多的社交与内容平台，它会根据用户的使用习惯、互动行为和兴趣偏好调整推荐内容。关注过某个话题、连续浏览过几条相似动态，或者经常与某一类内容互动之后，推荐页往往很快就会出现更多相关信息。对于习惯每天使用平台的人来说，这种变化并不难察觉。
+        </p>
+
+        <h3 style="font-size:16px;color:#315362;margin:26px 0 8px">方便，还是一种看不见的筛选？</h3>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          从使用体验来看，更准确的推荐确实减少了寻找内容的时间。用户不必一次次输入关键词，也不需要在大量无关信息中筛选自己真正感兴趣的部分。音乐、摄影、校园生活、求职经验，甚至只是一个刚刚开始关注的小众话题，都可能在下一次刷新时继续出现在首页。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          但推荐越准确，一个问题也越容易被忽略：平台究竟是怎样判断“我会喜欢什么”的？我们主动填写的兴趣标签当然是一种答案，但日常使用中留下的浏览、停留、点赞、关注和搜索，同样可能构成系统理解用户的依据。相比用户明确说出的“我喜欢什么”，这些持续产生的行为或许更接近一个人在真实使用中的选择。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          这也意味着，我们看到的首页并不是一张完全随机的信息列表。推荐系统不断替我们筛选内容，同时也在影响我们接下来能够看到什么。当这种筛选足够自然时，用户很少会意识到其中有多少内容是自己主动找到的，又有多少是平台提前放到自己面前的。
+        </p>
+
+        <h3 style="font-size:16px;color:#315362;margin:26px 0 8px">“理解用户”需要多少信息？</h3>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          为了让推荐结果更加符合个人兴趣，平台需要从用户行为中不断获得反馈。这本身并不令人意外。真正值得继续讨论的，是这种“理解”应该停在哪里，以及普通用户是否真正知道哪些行为正在参与推荐结果的形成。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          在采访几名长期使用社交平台的学生时，有人认为推荐准确是一件好事，“至少不用每天刷一堆完全不感兴趣的东西”；也有人提到，偶尔会遇到一种很奇怪的体验——自己只是最近短暂关注过某件事，平台却会在之后很长一段时间里持续推荐相似内容。
+        </p>
+
+        <div class="quote">
+          “有时候不是它推荐错了，而是它记得太久了。”<br>
+          —— 一名受访学生
+        </div>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          这种感受很难单纯用“推荐准不准”来评价。对于平台而言，过去的行为可以帮助判断未来的兴趣；但对于用户而言，人的兴趣会改变，曾经搜索过、浏览过或者短暂关注过的事情，也不一定代表现在仍然希望继续看到。
+        </p>
+
+        <h3 style="font-size:16px;color:#315362;margin:26px 0 8px">我们是否应该知道更多？</h3>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          个性化推荐已经很难从今天的互联网体验中完全拿掉。问题可能并不是“要不要推荐”，而是用户是否能够更清楚地知道推荐为什么出现，以及是否拥有足够简单的方式去改变它。相比一句“猜你喜欢”，解释推荐依据、允许用户调整兴趣、减少不希望继续出现的内容，或许同样应该成为产品体验的一部分。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          技术越来越擅长从行为中寻找规律，但规律并不等于一个完整的人。一个人昨天做出的选择，也不应该自动成为平台替他决定明天要看什么的唯一依据。
+        </p>
+
+        <p style="font-size:13px;line-height:2;color:#596970">
+          当我们说一个平台“越来越懂我”时，也许还应该再问一句：它究竟知道了什么，又是通过什么知道的？
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">© 江渡大学 · JIANGDU UNIVERSITY</footer>
+</div>
+
+<script>
+const pages=[...document.querySelectorAll('.page')];
+const navs=[...document.querySelectorAll('.navbtn')];
+
+function showPage(id){
+  pages.forEach(p=>p.classList.toggle('active',p.id===id));
+  navs.forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+  closeArticle();
+  closeWork();
+  document.getElementById('tabTitle').textContent = id==='media' ? '江渡大学校媒中心' : '江渡大学';
+  document.getElementById('addressName').textContent = id==='media' ? '江渡大学校媒中心' : '江渡大学';
+  const map={home:' /',about:' / 学校概况',majors:' / 院系专业',news:' / 校园新闻',media:' / 校媒中心'};
+  document.getElementById('addressPath').textContent=map[id]||' /';
+  window.scrollTo(0,0);
+}
+navs.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
+
+function openArticle(id){
+  document.getElementById('newsList').style.display='none';
+  document.querySelectorAll('.article').forEach(a=>a.classList.remove('active'));
+  document.getElementById('article-'+id).classList.add('active');
+  window.scrollTo(0,74);
+}
+function closeArticle(){
+  const list=document.getElementById('newsList');
+  if(list) list.style.display='';
+  document.querySelectorAll('.article').forEach(a=>a.classList.remove('active'));
+}
+
+function searchStudent(){
+  const value=document.getElementById('studentSearch').value.trim();
+  const msg=document.getElementById('searchMsg');
+  const def=document.getElementById('mediaDefault');
+  const result=document.getElementById('studentResult');
+  closeWork();
+
+  if(value==='2022043158'){
+    msg.textContent='查询到 1 名学生';
+    def.style.display='none';
+    result.classList.add('active');
+  }else if(value===''){
+    msg.textContent='请输入学生学号。';
+    def.style.display='';
+    result.classList.remove('active');
+  }else{
+    msg.textContent='请输入有效学生学号。';
+    def.style.display='';
+    result.classList.remove('active');
+  }
+}
+
+function openWork(id){
+  document.getElementById('studentResult').classList.remove('active');
+  document.querySelectorAll('.work-detail').forEach(w=>w.classList.remove('active'));
+  document.getElementById('work-'+id).classList.add('active');
+  window.scrollTo(0,74);
+}
+function closeWork(){
+  document.querySelectorAll('.work-detail').forEach(w=>w.classList.remove('active'));
+  const media=document.getElementById('media');
+  if(media && media.classList.contains('active') && document.getElementById('studentSearch').value.trim()==='2022043158'){
+    document.getElementById('studentResult').classList.add('active');
+  }
+}
+
+    function searchPartner() {
+      const input = document.getElementById('partnerSearch');
+      const result = document.getElementById('partnerResult');
+      const keyword = (input.value || '').trim();
+
+      if (!keyword) {
+        result.innerHTML = '<div style="padding:18px 0;color:#7b878d;border-top:1px solid #d9e0e4;">请输入合作单位名称。</div>';
+        return;
+      }
+
+      if (keyword.includes('栖川科技')) {
+        result.innerHTML = `
+          <div style="border-top:1px solid #cfd8dd;border-bottom:1px solid #cfd8dd;padding:22px 4px;">
+            <div style="font-size:21px;font-weight:700;color:#173f63;margin-bottom:10px;">栖川科技有限公司</div>
+            <div style="font-size:14px;line-height:1.9;color:#5e6e76;">
+              <div><strong>合作类型：</strong>实践教学 · 校企交流</div>
+              <div><strong>合作方向：</strong>互联网技术、数字产品、学生实践</div>
+              <div><strong>合作状态：</strong>合作单位</div>
+            </div>
+            <button onclick="window.location.href='qichuankeji.html'"
+                    style="margin-top:18px;padding:10px 20px;border:1px solid #173f63;background:white;color:#173f63;font-size:14px;cursor:pointer;">
+              查看合作伙伴主页
+            </button>
+          </div>`;
+      } else {
+        result.innerHTML = '<div style="padding:18px 0;color:#7b878d;border-top:1px solid #d9e0e4;">未找到符合条件的合作伙伴，请尝试输入完整或正确的合作单位名称。</div>';
+      }
+    }
+
+  </script>
+</body>
+</html>

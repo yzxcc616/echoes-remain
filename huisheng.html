@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>回声 ECHO</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#2d3140;
+  --muted:#8a8fa3;
+  --line:#ececf4;
+  --bg:#fbfbfe;
+  --card:#fff;
+  --blue:#5d7cff;
+  --purple:#9d6cff;
+  --pink:#ef88d4;
+}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 0%,rgba(119,142,255,.08),transparent 30%),
+    radial-gradient(circle at 100% 15%,rgba(236,142,211,.08),transparent 26%),
+    var(--bg);
+}
+button,input{font:inherit}
+.topbar{
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 46px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.brand img{width:42px;height:42px;object-fit:contain;border-radius:12px}
+.brand-text b{font-size:21px;letter-spacing:.05em}
+.brand-text span{display:block;font-size:10px;letter-spacing:.28em;color:#a5a8b7;margin-top:2px}
+.nav{display:flex;gap:31px;align-items:center}
+.nav button{border:0;background:none;color:#6d7283;cursor:pointer;padding:9px 2px}
+.nav button.active,.nav button:hover{color:#5869dd}
+.actions{display:flex;align-items:center;gap:10px}
+.search-mini{
+  width:190px;border:1px solid var(--line);background:#f8f8fc;border-radius:20px;
+  padding:9px 14px;outline:none;color:#64697a;
+}
+.login-btn{
+  border:0;border-radius:22px;padding:10px 20px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--purple),var(--pink));
+  box-shadow:0 8px 22px rgba(120,103,236,.18);
+}
+.page{max-width:1180px;margin:0 auto;padding:44px 28px 80px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;min-height:470px}
+.hero-left h1{font-size:54px;line-height:1.16;margin:0 0 22px;font-weight:760;letter-spacing:-.03em}
+.gradient{
+  background:linear-gradient(90deg,#587fff,#8d6cf5,#ed8bcf);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-left p{font-size:18px;line-height:1.9;color:#7b8091;max-width:600px;margin:0 0 30px}
+.hero-cta{display:flex;gap:12px}
+.primary,.secondary{padding:13px 23px;border-radius:24px;cursor:pointer}
+.primary{border:0;color:#fff;background:linear-gradient(135deg,#5c7dff,#9a70ef,#ec8acb)}
+.secondary{background:#fff;border:1px solid #e7e7ef;color:#666b7c}
+.hero-art{position:relative;height:380px;display:flex;align-items:center;justify-content:center}
+.hero-logo{width:260px;height:260px;object-fit:contain;filter:drop-shadow(0 18px 38px rgba(117,99,235,.14))}
+.bubble{
+  position:absolute;background:#fff;border:1px solid #eeeef5;border-radius:22px;
+  padding:14px 17px;box-shadow:0 14px 36px rgba(67,70,110,.09);
+  font-size:14px;color:#6d7283;
+}
+.b1{left:8%;top:13%}.b2{right:2%;top:28%}.b3{left:17%;bottom:8%}
+.bubble strong{color:#52576c}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:30px 0 20px}
+.section-title h2{margin:0;font-size:26px}
+.section-title span{font-size:13px;color:#a0a4b1}
+.feed-layout{display:grid;grid-template-columns:1fr 310px;gap:26px}
+.feed{display:flex;flex-direction:column;gap:17px}
+.post{
+  background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px 22px;
+  box-shadow:0 8px 25px rgba(61,67,100,.035);
+}
+.user{display:flex;align-items:center;gap:11px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#9bc0ff,#b692ef,#f4a7d8)}
+.avatar.a2{background:linear-gradient(135deg,#ffd59b,#ff9f9f)}
+.avatar.a3{background:linear-gradient(135deg,#9de0ce,#86b8ff)}
+.user b{font-size:15px}.user small{display:block;color:#a4a7b3;margin-top:3px}
+.post p{font-size:16px;line-height:1.8;margin:15px 0 13px;color:#555b6d}
+.photo{
+  height:210px;border-radius:18px;
+  background:
+    linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)),
+    linear-gradient(135deg,#b9d7ff,#f1bfdc 48%,#ffe4ae);
+  position:relative;overflow:hidden;
+}
+.photo:after{
+  content:"江渡 · 今日晚霞";position:absolute;left:18px;bottom:15px;
+  color:#fff;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.25)
+}
+.post-meta{color:#a0a4b1;font-size:13px;margin-top:13px;display:flex;gap:20px}
+.side{display:flex;flex-direction:column;gap:18px}
+.side-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px}
+.side-card h3{font-size:16px;margin:0 0 16px}
+.topic{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f5;font-size:14px;color:#64697a}
+.topic:last-child{border-bottom:0}
+.topic span:last-child{color:#b0b3bf;font-size:12px}
+.recommend{
+  padding:16px;border-radius:18px;background:linear-gradient(135deg,#f5f7ff,#fff3fb);
+  color:#74798b;font-size:14px;line-height:1.7
+}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:54px}
+.feature{border:1px solid var(--line);background:#fff;border-radius:22px;padding:24px}
+.feature .icon{
+  width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#eef1ff,#faeef8);font-size:20px
+}
+.feature h3{margin:15px 0 8px;font-size:17px}
+.feature p{margin:0;color:#8b8f9e;line-height:1.75;font-size:14px}
+footer{
+  border-top:1px solid var(--line);padding:26px 46px;color:#a2a6b3;font-size:12px;
+  display:flex;justify-content:space-between;background:#fff
+}
+.modal{
+  position:fixed;inset:0;background:rgba(39,41,55,.35);backdrop-filter:blur(7px);
+  display:none;align-items:center;justify-content:center;z-index:50
+}
+.modal.show{display:flex}
+.login-card{
+  width:390px;background:#fff;border-radius:28px;padding:31px;
+  box-shadow:0 26px 80px rgba(40,42,70,.20);position:relative
+}
+.login-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.login-head img{width:42px;height:42px;object-fit:contain}
+.login-head h2{font-size:22px;margin:0}
+.login-head small{display:block;color:#aaaeba;margin-top:3px}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;color:#777c8c;margin-bottom:7px}
+.field input{
+  width:100%;border:1px solid #e7e7ef;background:#fbfbfd;border-radius:14px;
+  padding:12px 13px;outline:none
+}
+.field input:focus{border-color:#9b8af2;box-shadow:0 0 0 3px rgba(147,126,239,.08)}
+.login-submit{
+  width:100%;margin-top:20px;border:0;border-radius:15px;padding:13px;color:white;
+  background:linear-gradient(135deg,#5d7cff,#9d6cff,#eb88d0);cursor:pointer
+}
+.login-links{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;color:#969aa9}
+.login-links button{border:0;background:none;color:#7c72d8;cursor:pointer;padding:0}
+.close{
+  position:absolute;right:20px;top:16px;border:0;background:none;
+  font-size:22px;color:#aaa;cursor:pointer
+}
+@media(max-width:900px){
+  .nav{display:none}.hero{grid-template-columns:1fr}.hero-art{height:280px}
+  .feed-layout{grid-template-columns:1fr}.side{display:none}.feature-grid{grid-template-columns:1fr}
+}
+
+.echo-banner-placeholder{
+  width:100%;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+}
+.echo-banner-inner{
+  max-width:1480px;
+  margin:0 auto;
+  min-height:250px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px 28px;
+  background:#fff;
+}
+.echo-banner-image{
+  width:100%;
+  max-height:260px;
+  object-fit:contain;
+  display:block;
+  border-radius:22px;
+}
+
+
+.modal-logo img{
+  width:64px;
+  height:64px;
+  object-fit:contain;
+}
+.login-label{
+  display:block;
+  margin:22px 0 8px;
+  font-size:13px;
+  font-weight:700;
+  color:#55586a;
+}
+.login-input{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid #e3e4eb;
+  background:#fafafe;
+  border-radius:14px;
+  padding:14px 15px;
+  font-size:15px;
+  outline:none;
+  transition:.2s ease;
+}
+.login-input:focus{
+  border-color:#a999ef;
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(148,125,230,.10);
+}
+.login-error{
+  min-height:20px;
+  margin-top:8px;
+  color:#d45162;
+  font-size:13px;
+}
+.login-submit{
+  width:100%;
+  margin-top:8px;
+  border:0;
+  border-radius:14px;
+  padding:14px;
+  color:#fff;
+  font-weight:800;
+  font-size:15px;
+  cursor:pointer;
+  background:linear-gradient(90deg,#6f8df6,#9a73e8,#ec79b5);
+}
+.login-back{
+  width:100%;
+  margin-top:10px;
+  border:0;
+  background:transparent;
+  color:#777b8e;
+  cursor:pointer;
+  padding:8px;
+}
+.security-question{
+  margin-top:22px;
+  padding:17px 18px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#f5f7ff,#fff5fb);
+  border:1px solid #ebe8f7;
+  font-size:16px;
+  font-weight:800;
+  color:#3f4050;
+}
+
+
+
+/* Logout confirmation */
+#logoutConfirmModal{
+  position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;
+  background:rgba(35,37,52,.28);padding:24px;box-sizing:border-box;
+}
+#logoutConfirmModal.show{display:flex}
+.logout-confirm-card{
+  width:min(390px,100%);background:#fff;border:1px solid #eeeef4;border-radius:24px;
+  padding:30px;box-shadow:0 22px 70px rgba(45,48,75,.18);text-align:center;
+}
+.logout-confirm-card h2{margin:4px 0 10px;font-size:24px;color:#303241}
+.logout-confirm-card p{margin:0 0 24px;color:#777b8c;line-height:1.7}
+.logout-confirm-actions{display:flex;gap:10px}
+.logout-confirm-actions button{flex:1;border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer}
+.logout-confirm-actions .cancel{background:#f2f3f7;color:#555866}
+.logout-confirm-actions .confirm{background:linear-gradient(135deg,#6f8cff,#a778f2,#ef8fc2);color:#fff}
+
+/* Login: completely hidden until the top Login button is clicked */
+#loginModal{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none !important;
+  align-items:center;
+  justify-content:center;
+  background:#ffffff !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  padding:24px;
+  box-sizing:border-box;
+}
+#loginModal.show{
+  display:flex !important;
+}
+#loginModal .modal-card{
+  width:min(420px,100%);
+  box-sizing:border-box;
+  position:relative;
+  background:#ffffff !important;
+  opacity:1 !important;
+  border:1px solid #eeeeF4;
+  border-radius:26px;
+  padding:34px;
+  box-shadow:0 22px 70px rgba(45,48,75,.12);
+}
+#loginModal .modal-close{
+  position:absolute;
+  top:18px;
+  right:18px;
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  background:#f5f5f8;
+  color:#454754;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+}
+#loginModal .modal-logo{
+  margin-bottom:24px;
+}
+#loginModal h2{
+  margin:0 0 10px;
+  font-size:28px;
+  color:#303241;
+}
+#loginModal .modal-subtitle{
+  margin:0 0 24px;
+  color:#777b8c;
+  line-height:1.7;
+}
+
+
+.actions{
+  position:relative;
+}
+.case-search-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  position:relative;
+}
+.case-search-btn{
+  border:0;
+  border-radius:12px;
+  padding:10px 14px;
+  background:#f2efff;
+  color:#7061d9;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:.2s ease;
+}
+.case-search-btn:hover{
+  transform:translateY(-1px);
+  background:#ece7ff;
+}
+.case-search-result{
+  display:none;
+  position:absolute;
+  top:48px;
+  left:0;
+  right:0;
+  min-width:270px;
+  padding:14px 16px;
+  background:#fff;
+  border:1px solid #ececf2;
+  border-radius:14px;
+  box-shadow:0 16px 38px rgba(41,43,66,.12);
+  color:#8a8e9d;
+  font-size:13px;
+  z-index:100;
+}
+.case-search-result.show{
+  display:block;
+}
+.post-meta button{
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  padding:0;
+}
+.post-meta button:hover{
+  color:#7467df;
+}
+.topic-button{
+  width:100%;
+  border:0;
+  background:transparent;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  text-align:left;
+}
+.topic-button:hover{
+  color:#6f64d9;
+}
+.feature-btn{
+  margin-top:18px;
+  border:0;
+  border-radius:12px;
+  padding:10px 15px;
+  background:#f3f0ff;
+  color:#7061d9;
+  font-weight:800;
+  cursor:pointer;
+}
+.echo-toast{
+  position:fixed;
+  left:50%;
+  bottom:34px;
+  transform:translate(-50%,20px);
+  background:#30313d;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:13px;
+  box-shadow:0 14px 36px rgba(30,31,45,.18);
+  opacity:0;
+  pointer-events:none;
+  transition:.22s ease;
+  z-index:12000;
+  font-size:14px;
+}
+.echo-toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+.feature-panel{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  z-index:8000;
+  padding:24px;
+}
+.feature-panel.show{
+  display:flex;
+}
+.feature-panel-card{
+  width:min(520px,100%);
+  position:relative;
+  border:1px solid #eeeef4;
+  border-radius:26px;
+  padding:38px;
+  box-shadow:0 22px 70px rgba(45,48,75,.10);
+  background:#fff;
+}
+.feature-panel-close{
+  position:absolute;
+  right:18px;
+  top:18px;
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  background:#f5f5f8;
+  cursor:pointer;
+  font-size:22px;
+}
+.feature-panel-kicker{
+  color:#8d7ae8;
+  font-weight:900;
+  letter-spacing:.16em;
+  font-size:12px;
+  margin-bottom:10px;
+}
+.feature-panel-card h2{
+  margin:0 0 12px;
+  color:#303241;
+}
+.feature-panel-card p{
+  color:#777b8c;
+  line-height:1.7;
+}
+
+
+.echo-app{display:none;max-width:1180px;margin:0 auto;padding:42px 28px 80px}
+.echo-app.show{display:block}
+.app-view{display:none}
+.app-view.active{display:block}
+.logged-only-nav{display:none!important}
+body.logged-in .logged-only-nav{display:inline-flex!important;align-items:center;gap:7px}
+body.logged-in .echo-banner-placeholder,
+body.logged-in #publicHome{display:none!important}
+body.logged-in footer{display:none}
+body.logged-in .topbar{border-bottom:1px solid #ececf2}
+body.logged-in .nav button{position:relative}
+.nav-dot{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:linear-gradient(90deg,#8b75eb,#df78bc);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+.app-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.app-heading h1{margin:0;font-size:32px;color:#2e3040}
+.app-heading p{margin:8px 0 0;color:#8a8e9e}
+.soft-chip{padding:8px 12px;border-radius:999px;background:#f2efff;color:#7567dd;font-size:12px;font-weight:800}
+.app-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.stream{display:grid;gap:18px}
+.app-card,.app-side-card,.hot-board,.profile-card,.profile-menu{background:#fff;border:1px solid #ececf2;border-radius:22px;box-shadow:0 12px 34px rgba(48,50,72,.05)}
+.app-card{padding:22px}
+.source-row{display:flex;align-items:center;gap:12px}
+.source-row>div{flex:1}
+.source-row b,.source-row small{display:block}
+.source-row small{margin-top:4px;color:#9a9dac;font-size:12px}
+.mini-avatar,.channel-icon{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8eeff,#f8e8f4);color:#685ed0;font-weight:900;flex:0 0 auto}
+.recommend-tag{padding:6px 9px;border-radius:999px;background:#f6f3ff;color:#8a74dc;font-size:11px}
+.recommendation-card h3{margin:18px 0 8px;font-size:19px;color:#343644}
+.recommendation-card p{color:#777b8c;line-height:1.7}
+.fake-cover{height:170px;border-radius:17px;margin:16px 0;display:flex;align-items:flex-end;padding:20px;font-size:23px;font-weight:900;color:#fff;box-sizing:border-box}
+.cover-a{background:linear-gradient(135deg,#f0a761,#d86f93)}
+.cover-b{background:linear-gradient(135deg,#7ca8d9,#8d73cc)}
+.cover-c{background:linear-gradient(135deg,#70b7aa,#7c8fda)}
+.app-side{display:grid;gap:18px;align-content:start}
+.app-side-card{padding:20px}
+.app-side-card h3{margin:0 0 10px}
+.app-side-card p{color:#858999;line-height:1.65}
+.plain-link{border:0;background:none;padding:0;color:#7767dc;font-weight:800;cursor:pointer}
+.muted{color:#a1a4b1!important}
+
+.channel-list{display:grid;gap:15px}
+.channel-card{display:flex;align-items:flex-start;gap:16px;padding:20px 22px;border:1px solid #ececf2;border-radius:20px;background:#fff}
+.channel-main{flex:1}
+.channel-title{display:flex;gap:10px;align-items:center}
+.channel-title span{font-size:11px;color:#8a77df;background:#f4f1ff;padding:4px 7px;border-radius:999px}
+.channel-card h3{margin:10px 0 6px;color:#353746}
+.channel-card p{margin:0 0 9px;color:#787c8c}
+.channel-card small{color:#a0a3af}
+.channel-card>button{border:0;background:#f3f0ff;color:#7162d8;border-radius:11px;padding:9px 13px;font-weight:800;cursor:pointer}
+
+.hot-board{overflow:hidden}
+.hot-row{width:100%;border:0;border-bottom:1px solid #f0f0f4;background:#fff;display:grid;grid-template-columns:42px 1fr 44px;align-items:center;text-align:left;padding:18px 22px;cursor:pointer}
+.hot-row:last-child{border-bottom:0}
+.hot-row:hover{background:#fcfbff}
+.rank{font-size:18px;font-weight:900;color:#a1a4b0}
+.rank.top{color:#7d6ce0}
+.hot-row b,.hot-row small{display:block}
+.hot-row small{margin-top:5px;color:#9c9fab}
+.trend{justify-self:end;color:#e16487;background:#fff0f5;padding:4px 7px;border-radius:7px;font-size:11px;font-weight:900}
+
+.messages-shell{display:grid;grid-template-columns:340px minmax(0,1fr);height:680px;border:1px solid #e9e9ef;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(47,49,70,.06)}
+.conversation-list{border-right:1px solid #ededf2;overflow:auto}
+.messages-title{padding:22px 20px 14px;display:flex;align-items:center;justify-content:space-between}
+.messages-title h2{margin:0}
+.messages-title span{font-size:12px;color:#8a76dd}
+.conversation{width:100%;border:0;background:#fff;padding:14px 16px;display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;cursor:pointer}
+.conversation:hover,.conversation.active{background:#f7f5ff}
+.chat-avatar{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.back-avatar{background:linear-gradient(135deg,#6d75a4,#8e7aaa)}
+.chen-avatar{background:linear-gradient(135deg,#7395c5,#79afa7)}
+.wan-avatar{background:linear-gradient(135deg,#d789a7,#b981c1)}
+.photo-avatar{background:linear-gradient(135deg,#649ba3,#7892ca)}
+.media-avatar{background:linear-gradient(135deg,#8a83c8,#b48ab4)}
+.class-avatar{background:linear-gradient(135deg,#c69a72,#bc7d91)}
+.conversation div{min-width:0}
+.conversation b,.conversation p{display:block}
+.conversation p{margin:5px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8b8e9d;font-size:12px}
+.conversation time{font-size:11px;color:#aaaeba}
+.chat-pane{display:flex;flex-direction:column;min-width:0}
+.chat-header{height:78px;padding:0 22px;border-bottom:1px solid #eeeeF3;display:flex;align-items:center;justify-content:space-between}
+.chat-header h3{margin:0 0 4px}
+.chat-header span{font-size:12px;color:#a0a3b0}
+.chat-header button{border:0;background:none;font-size:19px;color:#878a98;cursor:pointer}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#8c8f9d}
+.chat-mark{width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#edf1ff,#faeaf5);display:flex;align-items:center;justify-content:center;font-size:28px;color:#7869dc}
+.chat-empty h3{margin:18px 0 8px;color:#555766}
+.chat-empty p{margin:0;max-width:350px;line-height:1.7}
+.chat-compose{padding:16px 18px;border-top:1px solid #eeeeF3;display:flex;gap:10px}
+.chat-compose input{flex:1;border:1px solid #e4e4ea;border-radius:13px;padding:12px;background:#fafafe}
+.chat-compose button{border:0;border-radius:12px;padding:0 18px;background:#eeeafc;color:#8c7bda}
+
+.help-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
+.help-sidebar{background:#fff;border:1px solid #ececf2;border-radius:20px;padding:20px;height:max-content}
+.help-sidebar h2{margin:0 0 16px}
+.help-sidebar button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#707483;cursor:pointer}
+.help-sidebar button.active,.help-sidebar button:hover{background:#f4f1ff;color:#6f61d6;font-weight:800}
+.help-content{background:#fff;border:1px solid #ececf2;border-radius:22px;padding:30px;min-height:580px}
+.help-search{display:flex;gap:10px;margin-bottom:34px}
+.help-search input{flex:1;border:1px solid #e1e2e8;border-radius:13px;padding:13px 15px;outline:none}
+.help-search button{border:0;border-radius:12px;padding:0 18px;background:#7869dc;color:#fff;font-weight:800;cursor:pointer}
+.help-article{display:none}
+.help-article.active{display:block}
+.help-kicker{font-size:12px;color:#8a78dd;font-weight:900;letter-spacing:.08em}
+.help-article h1{margin:8px 0 12px;color:#333544}
+.help-article>p{color:#747887;line-height:1.8;max-width:720px}
+.help-question-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 30px}
+.help-question-grid button{border:1px solid #ececf2;background:#fff;border-radius:16px;padding:18px;text-align:left;cursor:pointer}
+.help-question-grid b,.help-question-grid span{display:block}
+.help-question-grid span{margin-top:8px;font-size:12px;color:#9699a7}
+.help-section-title{margin-top:26px}
+.faq-row{width:100%;border:0;border-top:1px solid #f0f0f4;background:#fff;padding:16px 4px;display:flex;justify-content:space-between;text-align:left;cursor:pointer;color:#515361}
+.help-note{margin-top:24px;padding:20px;border-radius:16px;background:#f8f7fc;color:#666978;line-height:1.75}
+.help-note p{margin:8px 0 0}
+.help-note code,.help-article code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#efedf7;padding:2px 6px;border-radius:6px;color:#6153bf}
+.article-back{border:0;background:none;padding:0;margin-bottom:22px;color:#7567d9;cursor:pointer;font-weight:800}
+
+.profile-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.profile-card{overflow:hidden}
+.profile-cover{height:170px;background:linear-gradient(120deg,#e8eeff,#f8e8f4,#fff1e7)}
+.profile-body{padding:0 28px 28px}
+.profile-avatar{width:92px;height:92px;margin-top:-46px;border-radius:28px;border:5px solid #fff;background:linear-gradient(135deg,#7f91ee,#a77ce4,#e985bb);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900}
+.profile-top{display:flex;align-items:flex-start;justify-content:space-between;margin-top:16px}
+.profile-top h1{margin:0}
+.profile-top p{margin:5px 0 0;color:#9295a2}
+.profile-top button{border:1px solid #e3e2eb;background:#fff;border-radius:12px;padding:9px 13px;color:#666979;cursor:pointer}
+.profile-signature{margin:24px 0 16px;font-size:17px;color:#4a4c5b}
+.profile-info{display:flex;gap:18px;flex-wrap:wrap;color:#858896;font-size:13px}
+.profile-stats{display:flex;gap:34px;margin-top:26px}
+.profile-stats b,.profile-stats span{display:block}
+.profile-stats span{margin-top:3px;color:#9a9dab;font-size:12px}
+.profile-menu{padding:20px;height:max-content}
+.profile-menu h3{margin:0 0 12px}
+.profile-menu button{width:100%;border:0;border-top:1px solid #f0f0f4;background:#fff;display:flex;justify-content:space-between;padding:15px 4px;color:#555867;cursor:pointer}
+.profile-menu .danger-link{color:#c45e71}
+
+@media(max-width:900px){
+  .app-grid,.profile-shell,.help-layout{grid-template-columns:1fr}
+  .app-side{grid-template-columns:1fr 1fr}
+  .messages-shell{grid-template-columns:290px minmax(0,1fr)}
+}
+
+
+.content-preview{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(38,39,52,.28);padding:24px}
+.content-preview.show{display:flex}
+.content-preview-card{position:relative;width:min(560px,92vw);background:#fff;border:1px solid #ececf2;border-radius:24px;padding:30px;box-shadow:0 28px 80px rgba(43,45,67,.18)}
+.preview-close{position:absolute;right:18px;top:15px;border:0;background:transparent;font-size:25px;color:#999ca9;cursor:pointer}
+.preview-source{font-size:12px;font-weight:800;color:#8271dc;margin-bottom:10px}
+.content-preview-card h2{margin:0 34px 12px 0;font-size:24px;color:#333544}
+.content-preview-card p{margin:0;color:#747887;line-height:1.8}
+.preview-status{margin-top:24px;padding:12px 14px;border-radius:12px;background:#f7f7fa;color:#9a9daa;font-size:12px}
+.preview-back{margin-top:18px;border:0;border-radius:12px;padding:10px 17px;background:#f0edfb;color:#7162d5;font-weight:800;cursor:pointer}
+
+
+.unread-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(90deg,#8170df,#d878b6);color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.conversation-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chat-history{flex:1;overflow-y:auto;padding:24px 28px;background:#fbfbfd}
+.chat-date{text-align:center;margin:10px 0 18px;color:#aaaeba;font-size:11px}
+.message-row{display:flex;margin:9px 0}
+.message-row.mine{justify-content:flex-end}
+.message-bubble{max-width:68%;padding:10px 13px;border-radius:16px;background:#fff;border:1px solid #ececf2;color:#4c4f5d;line-height:1.55;box-shadow:0 3px 10px rgba(45,47,65,.03)}
+.message-row.mine .message-bubble{background:linear-gradient(135deg,#eeeaff,#f7eafa);border-color:#eee8fa}
+.message-bubble .msg-name{font-size:10px;color:#999dab;margin-bottom:4px}
+.message-bubble .msg-time{font-size:9px;color:#b0b3bd;margin-top:5px;text-align:right}
+.deleted-message{max-width:68%;margin:10px 0;padding:10px 13px;border-radius:13px;background:#f5f5f7;color:#9a9da8;font-size:12px;border:1px dashed #d8d9df}
+.unread-divider{display:flex;align-items:center;gap:10px;margin:24px 0;color:#9b87df;font-size:11px;font-weight:800}
+.unread-divider:before,.unread-divider:after{content:"";height:1px;background:#e5dff8;flex:1}
+.chat-compose input[readonly]{cursor:not-allowed;color:#9fa2ae}
+.chat-compose input[readonly]:focus{outline:none;border-color:#e4e4ea}
+.chat-compose button{cursor:not-allowed}
+
+
+/* ===== 回声消息：桌面聊天客户端布局 ===== */
+.messages-shell{
+  display:grid;
+  grid-template-columns:300px minmax(0,1fr);
+  height:calc(100vh - 150px);
+  min-height:600px;
+  max-height:780px;
+  border:1px solid #e5e5ea;
+  border-radius:16px;
+  overflow:hidden;
+  background:#fff;
+  box-shadow:0 14px 40px rgba(47,49,70,.08);
+}
+
+.conversation-list{
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  border-right:1px solid #e5e5e9;
+  background:#f7f7f9;
+  scrollbar-width:thin;
+  scrollbar-color:#cfd0d8 transparent;
+}
+.conversation-list::-webkit-scrollbar{width:7px}
+.conversation-list::-webkit-scrollbar-thumb{background:#cfd0d8;border-radius:8px}
+.conversation-list::-webkit-scrollbar-track{background:transparent}
+
+.messages-title{
+  position:sticky;
+  top:0;
+  z-index:3;
+  height:66px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#f7f7f9;
+  border-bottom:1px solid #e8e8ec;
+}
+.messages-title h2{margin:0;font-size:18px;color:#343642}
+.messages-title span{font-size:11px;color:#8b7add}
+
+.conversation{
+  width:100%;
+  min-height:72px;
+  border:0;
+  border-bottom:1px solid rgba(0,0,0,.035);
+  background:transparent;
+  padding:11px 12px;
+  display:grid;
+  grid-template-columns:46px minmax(0,1fr) auto;
+  gap:11px;
+  align-items:center;
+  text-align:left;
+  cursor:pointer;
+}
+.conversation:hover{background:#efeff3}
+.conversation.active{background:#e7e5ee}
+.conversation div{min-width:0}
+.conversation b{
+  display:block;
+  color:#363842;
+  font-size:14px;
+  font-weight:700;
+}
+.conversation p{
+  display:block;
+  margin:5px 0 0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:#989aa4;
+  font-size:11px;
+}
+.conversation time{font-size:10px;color:#acaeb7}
+
+.chat-avatar{
+  width:44px;
+  height:44px;
+  border-radius:11px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  color:#fff;
+}
+.back-avatar{background:linear-gradient(135deg,#6d75a4,#8e7aaa)}
+.chen-avatar{background:linear-gradient(135deg,#7395c5,#79afa7)}
+.wan-avatar{background:linear-gradient(135deg,#d789a7,#b981c1)}
+.photo-avatar{background:linear-gradient(135deg,#649ba3,#7892ca)}
+.media-avatar{background:linear-gradient(135deg,#8a83c8,#b48ab4)}
+.class-avatar{background:linear-gradient(135deg,#c69a72,#bc7d91)}
+
+.conversation-meta{
+  min-width:34px!important;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:7px;
+}
+.unread-badge{
+  min-width:19px;
+  height:19px;
+  padding:0 6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#8170df,#d878b6);
+  color:#fff;
+  font-size:10px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.chat-pane{
+  min-width:0;
+  min-height:0;
+  height:100%;
+  display:grid;
+  grid-template-rows:66px minmax(0,1fr) 132px;
+  background:#f4f4f6;
+}
+
+.chat-header{
+  height:auto;
+  min-height:0;
+  padding:0 22px;
+  border-bottom:1px solid #e4e4e8;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#fafafa;
+}
+.chat-header h3{
+  margin:0 0 3px;
+  color:#343641;
+  font-size:16px;
+}
+.chat-header span{font-size:11px;color:#999ca6}
+.chat-header button{
+  border:0;
+  background:none;
+  font-size:20px;
+  color:#858891;
+  cursor:pointer;
+}
+
+.chat-history{
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  padding:22px 28px 34px;
+  background:#f4f4f6;
+  scrollbar-width:thin;
+  scrollbar-color:#c7c8cf transparent;
+  scroll-behavior:smooth;
+}
+.chat-history::-webkit-scrollbar{width:8px}
+.chat-history::-webkit-scrollbar-thumb{background:#c7c8cf;border-radius:8px}
+.chat-history::-webkit-scrollbar-track{background:transparent}
+
+.chat-date{
+  text-align:center;
+  margin:12px 0 18px;
+  color:#a5a7ae;
+  font-size:10px;
+}
+.message-row{
+  display:flex;
+  margin:10px 0;
+}
+.message-row.mine{justify-content:flex-end}
+
+.message-bubble{
+  position:relative;
+  max-width:min(70%,560px);
+  padding:10px 13px 9px;
+  border-radius:8px;
+  background:#fff;
+  border:1px solid #ebebee;
+  color:#454751;
+  font-size:13px;
+  line-height:1.6;
+  box-shadow:0 1px 2px rgba(0,0,0,.02);
+}
+.message-row.mine .message-bubble{
+  background:#e8e3ff;
+  border-color:#ddd6fb;
+}
+.message-bubble .msg-name{
+  font-size:9px;
+  color:#9a9ca5;
+  margin-bottom:4px;
+}
+.message-bubble .msg-time{
+  font-size:9px;
+  color:#b0b2b9;
+  margin-top:4px;
+  text-align:right;
+}
+
+.deleted-message{
+  max-width:min(70%,560px);
+  padding:10px 13px;
+  border-radius:8px;
+  background:#ececef;
+  color:#92949d;
+  font-size:12px;
+  border:1px dashed #d4d5da;
+}
+
+.unread-divider{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:24px 0;
+  color:#8875d9;
+  font-size:10px;
+  font-weight:800;
+}
+.unread-divider:before,
+.unread-divider:after{
+  content:"";
+  height:1px;
+  background:#dad5ee;
+  flex:1;
+}
+
+.chat-compose{
+  min-height:0;
+  padding:9px 15px 12px;
+  border-top:1px solid #e2e2e6;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.chat-tools{
+  height:25px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  color:#888b94;
+  font-size:17px;
+  user-select:none;
+}
+.chat-tools button{
+  border:0;
+  padding:0;
+  background:transparent;
+  color:#888b94;
+  font-size:16px;
+  cursor:not-allowed;
+}
+.chat-compose-main{
+  min-height:0;
+  flex:1;
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+}
+.chat-compose textarea{
+  flex:1;
+  height:66px;
+  resize:none;
+  border:0;
+  outline:none;
+  background:#fff;
+  padding:5px 4px;
+  color:#9fa1a9;
+  font:inherit;
+  line-height:1.5;
+  cursor:not-allowed;
+}
+.chat-compose textarea::placeholder{color:#b0b2ba}
+.chat-compose .send-btn{
+  flex:0 0 auto;
+  border:0;
+  border-radius:8px;
+  padding:9px 17px;
+  background:#eeeafc;
+  color:#8c7bda;
+  font-weight:700;
+  cursor:not-allowed;
+}
+
+@media(max-width:900px){
+  .messages-shell{
+    grid-template-columns:250px minmax(0,1fr);
+    height:calc(100vh - 135px);
+    min-height:560px;
+  }
+}
+
+
+/* ===== 用户搜索结果 ===== */
+.account-search-result{
+  width:100%;
+  border:0;
+  background:transparent;
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) auto;
+  gap:11px;
+  align-items:center;
+  padding:4px 0;
+  text-align:left;
+  cursor:pointer;
+}
+.account-search-result:hover .account-search-name{color:#7567da}
+.account-search-avatar{
+  width:42px;height:42px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:15px;
+  background:linear-gradient(135deg,#7f91ee,#a77ce4,#e985bb);
+}
+.account-search-copy{min-width:0}
+.account-search-name{font-size:14px;font-weight:900;color:#3f4250}
+.account-search-handle{
+  margin-top:3px;font-size:11px;color:#999ca8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.account-search-arrow{font-size:20px;color:#b1b3bd}
+.account-search-empty{padding:2px 0;color:#9699a5}
+
+/* ===== 他人个人主页 ===== */
+.person-profile-shell{
+  width:min(100%,980px);
+  margin:0 auto;
+}
+.person-profile-card{
+  background:#fff;
+  border:1px solid #ececf2;
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 12px 34px rgba(48,50,72,.05);
+}
+.person-cover{
+  height:168px;
+  background:linear-gradient(120deg,#e8eeff,#f8e8f4,#fff1e7);
+}
+.person-body{padding:0 30px 30px}
+.person-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+}
+.person-avatar{
+  width:94px;height:94px;
+  margin-top:-47px;
+  border-radius:30px;
+  border:5px solid #fff;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:30px;font-weight:900;
+  background:linear-gradient(135deg,#788ae5,#aa7add,#e385b8);
+  box-shadow:0 8px 24px rgba(72,72,100,.09);
+}
+.person-status{
+  margin-bottom:8px;
+  padding:8px 12px;
+  border-radius:999px;
+  background:#f3f1fb;
+  color:#7568ca;
+  font-size:11px;
+  font-weight:800;
+}
+.person-name-row{margin-top:18px}
+.person-name-row h1{margin:0;font-size:27px;color:#343643}
+.person-name-row p{margin:5px 0 0;color:#979aa7;font-size:13px}
+.person-signature{
+  margin:22px 0 18px;
+  font-size:16px;
+  color:#494c59;
+  line-height:1.7;
+}
+.person-info{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  padding:17px 0;
+  border-top:1px solid #f0f0f3;
+  border-bottom:1px solid #f0f0f3;
+  color:#777b89;
+  font-size:13px;
+}
+.person-info strong{color:#505361;font-weight:800}
+.person-posts{padding-top:24px}
+.person-posts h2{margin:0 0 14px;font-size:17px;color:#3e414d}
+.person-post{
+  padding:16px 0;
+  border-top:1px solid #f0f0f4;
+}
+.person-post:first-of-type{border-top:0}
+.person-post time{display:block;margin-bottom:7px;font-size:11px;color:#a2a4ae}
+.person-post p{margin:0;color:#555866;font-size:14px;line-height:1.7}
+.person-back{
+  border:0;background:transparent;color:#7466d8;
+  font-weight:800;cursor:pointer;padding:0 0 16px;
+}
+
+
+.person-profile-shell{padding:26px 0 52px}
+.person-profile-card{min-height:560px}
+.person-profile-meta-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:7px;
+  color:#9295a1;
+  font-size:12px;
+}
+.person-posts h2{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.person-posts h2::after{
+  content:"动态";
+  font-size:10px;
+  font-weight:700;
+  color:#aaa3d8;
+  background:#f5f2ff;
+  padding:4px 8px;
+  border-radius:999px;
+}
+.person-post{
+  border:1px solid #eeeeF3;
+  border-radius:14px;
+  padding:16px 17px;
+  margin-top:11px;
+  background:#fcfcfd;
+}
+.person-post:first-of-type{border-top:1px solid #eeeeF3}
+
+
+.lost-data-start,.lost-scan{margin-top:24px;padding:34px;border:1px solid #ececf2;border-radius:20px;text-align:center;background:#fbfbfd}
+.lost-data-icon{width:54px;height:54px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#eef3ff,#f8ecff);color:#7668d9}
+.lost-data-start h3,.lost-scan h3{margin:8px 0}.lost-data-start p,.lost-scan p{color:#7a7d8c}
+.lost-primary,.retained-button{border:0;border-radius:14px;padding:13px 24px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#6d8cff,#9b6de3);color:white;box-shadow:0 10px 24px rgba(110,100,210,.18)}
+.scan-spinner{width:36px;height:36px;margin:0 auto 18px;border:3px solid #ececf5;border-top-color:#7d73df;border-radius:50%;animation:lostSpin .8s linear infinite}@keyframes lostSpin{to{transform:rotate(360deg)}}
+.lost-complete{margin:22px 0 14px;padding:16px 18px;border-radius:16px;background:#f5f7ff;display:flex;flex-direction:column;gap:5px}.lost-complete b{font-size:17px}.lost-complete span{font-size:13px;color:#737687}.lost-complete.recovered{background:#f3faf7}
+.lost-file-list{display:grid;gap:10px}.lost-file{width:100%;box-sizing:border-box;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:14px;padding:15px 16px;border:1px solid #ececf2;border-radius:16px;background:white;text-align:left}.lost-file>div:nth-child(2){display:flex;flex-direction:column;gap:4px}.lost-file span{font-size:13px;color:#858897}.lost-file em{font-size:12px;font-style:normal;color:#b05f6d}.file-type{width:48px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:10px;font-weight:900;letter-spacing:.5px}.file-type.chat{background:#edf3ff;color:#5c78cf}.file-type.pdf{background:#fff0f1;color:#c15b68}.file-type.threat{background:#f2f0f6;color:#625c70}.retained-button{display:block;margin:22px auto 4px;min-width:180px;letter-spacing:2px}.recovered-file{cursor:pointer;font:inherit}.recovered-file:hover{border-color:#cfd3ef;box-shadow:0 8px 22px rgba(55,55,90,.06)}.recovered-file em{color:#716bd0}
+.retained-verify-card{width:min(430px,calc(100vw - 36px));background:white;border-radius:24px;padding:30px;box-shadow:0 28px 80px rgba(30,25,50,.22);position:relative}.retained-verify-card h2{margin:0 0 8px}.retained-question{font-size:28px;font-weight:850;margin:25px 0 14px;letter-spacing:.5px}.retained-verify-card input{width:100%;box-sizing:border-box;border:1px solid #dedee8;border-radius:13px;padding:13px 14px;font-size:16px;outline:none}.retained-verify-card input:focus{border-color:#8b80df}.retained-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.retained-actions button{border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font-weight:700}.retained-actions .confirm{background:#716bd0;color:white}.retained-error{min-height:20px;margin-top:9px;color:#c35e6d;font-size:13px}
+.recovered-modal-body{max-height:65vh;overflow:auto;line-height:1.75}.recovered-record{padding:14px 0;border-bottom:1px solid #eee}.recovered-record:last-child{border-bottom:0}.recovered-record small{display:block;color:#888;margin-bottom:5px}.recovered-record b{display:block;margin-bottom:4px}
+
+.profile-subview{max-width:1040px;margin:34px auto 80px;padding:0 22px}.profile-subview-head{display:flex;align-items:center;gap:18px;margin-bottom:24px}.profile-subview-head button{border:0;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px rgba(48,44,78,.08);cursor:pointer}.profile-subview-head h1{margin:0;font-size:28px}.mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.mood-card,.saved-card{background:#fff;border:1px solid #eeeaf7;border-radius:20px;padding:20px;box-shadow:0 8px 28px rgba(57,48,94,.06)}.mood-date,.saved-meta{font-size:12px;color:#9a97a6;margin-bottom:10px}.mood-card h3,.saved-card h3{margin:0 0 10px;font-size:18px}.mood-card p,.saved-card p{margin:0;color:#5e5b68;line-height:1.75}.mood-card img{display:block;width:min(100%,520px);max-height:300px;object-fit:cover;border-radius:15px;margin:14px auto 0}.saved-list{display:grid;gap:16px}.saved-card{width:100%;text-align:left;cursor:pointer}.saved-card:hover{transform:translateY(-1px);border-color:#d9d1f3}.saved-tag{display:inline-block;margin-top:14px;font-size:12px;color:#7967d8;background:#f2efff;padding:6px 9px;border-radius:999px}.saved-time{margin-top:10px;font-size:12px;color:#aaa6b4}.saved-card.key-save{border-color:#d8cff8;background:linear-gradient(135deg,#fff 0%,#faf8ff 100%)}@media(max-width:760px){.mood-grid{grid-template-columns:1fr}}
+
+/* Visible cross-page NULL trigger notification */
+.echo-trigger-notice{
+  position:fixed;right:28px;bottom:28px;z-index:13000;
+  width:min(430px,calc(100vw - 36px));display:none;align-items:center;gap:17px;
+  padding:21px 22px;border:1px solid rgba(151,126,226,.3);border-radius:22px;
+  background:linear-gradient(135deg,#ffffff 0%,#faf8ff 58%,#fff5fa 100%);
+  box-shadow:0 24px 70px rgba(71,59,124,.24),0 0 0 1px rgba(255,255,255,.7) inset;
+  cursor:pointer;text-align:left;animation:echoNoticeIn .28s ease both,echoNoticePulse 2.2s ease-in-out infinite;
+}
+.echo-trigger-notice.show{display:flex}
+.echo-trigger-notice:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 30px 80px rgba(71,59,124,.29)}
+.echo-trigger-notice:before{content:"特别提醒";position:absolute;right:18px;top:-11px;padding:5px 10px;border-radius:999px;background:linear-gradient(90deg,#7d77ee,#d779b7);color:#fff;font-size:10px;font-weight:900;letter-spacing:.08em;box-shadow:0 6px 18px rgba(117,89,192,.24)}
+.echo-trigger-notice-icon{
+  width:60px;height:60px;flex:0 0 auto;border-radius:19px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#edf2ff,#f7e9ff 60%,#ffeaf3);overflow:hidden;box-shadow:0 8px 22px rgba(102,88,173,.14);
+}
+.echo-trigger-notice-icon img{width:46px;height:46px;object-fit:contain}
+.echo-trigger-notice-copy{min-width:0;flex:1}
+.echo-trigger-notice-copy b{display:block;font-size:17px;color:#2f3040;margin-bottom:6px;font-weight:900}
+.echo-trigger-notice-copy span{display:block;font-size:15px;color:#5f6171;line-height:1.55;font-weight:700}
+.echo-trigger-notice-arrow{color:#8d79df;font-size:28px;line-height:1}
+@keyframes echoNoticeIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes echoNoticePulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px rgba(143,111,222,.22))}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/images/echo.png" alt="回声">
+    <div class="brand-text"><b>回声</b><span>ECHO</span></div>
+  </div>
+  <nav class="nav" id="mainNav">
+    <button class="active" data-view="discover" onclick="handleNav('discover')">发现</button>
+    <button data-view="community" onclick="handleNav('community')">社区</button>
+    <button data-view="hot" onclick="handleNav('hot')">热门</button>
+    <button data-view="messages" class="logged-only-nav" onclick="handleNav('messages')">消息<span class="nav-dot" id="messageNavUnread">10</span></button>
+    <button data-view="help" onclick="handleNav('help')">帮助中心</button>
+  </nav>
+  <div class="actions">
+    <div class="case-search-wrap">
+      <input class="search-mini" id="caseSearchInput" placeholder="搜索回声">
+      <button class="case-search-btn" onclick="searchCases()">搜索</button>
+      <div class="case-search-result" id="caseSearchResult"></div>
+    </div>
+    <button class="login-btn" id="loginButton" onclick="openLogin()">登录</button>
+  </div>
+</header>
+
+<section class="echo-banner-placeholder">
+  <div class="echo-banner-inner">
+    <img class="echo-banner-image" src="assets/images/echobanner.png" alt="回声品牌横幅">
+  </div>
+</section>
+
+
+
+<main class="page" id="publicHome">
+  <section class="hero">
+    <div class="hero-left">
+      <h1>找到真正<br><span class="gradient">理解你的人</span></h1>
+      <p>分享生活，发现兴趣，和与你真正合拍的人产生连接。让每一次浏览、互动和表达，都成为属于你的回声。</p>
+      <div class="hero-cta">
+        <button class="primary" onclick="openLogin()">加入回声</button>
+        <button class="secondary" onclick="document.getElementById('feed').scrollIntoView({behavior:'smooth'})">先逛逛</button>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="hero-logo" src="assets/images/echo.png" alt="回声标志">
+      <div class="bubble b1"><strong># 江渡晚霞</strong><br>今天有点好看</div>
+      <div class="bubble b2"><strong>摄影</strong><br>发现新的同好</div>
+      <div class="bubble b3"><strong>正在发生</strong><br>城市里的蓝色</div>
+    </div>
+  </section>
+
+  <section id="feed">
+    <div class="section-title">
+      <h2>今天的回声</h2>
+      <span>看看大家正在分享什么</span>
+    </div>
+    <div class="feed-layout">
+      <div class="feed">
+        <article class="post">
+          <div class="user"><div class="avatar"></div><div><b>橘子汽水</b><small>3分钟前 · 江渡</small></div></div>
+          <p>今天江渡的晚霞也太漂亮了吧……下楼买杯喝的结果站在路边看了十分钟。</p>
+          <div class="photo"></div>
+          <div class="post-meta"><button onclick="openFeature('点赞')">♡ 128</button><button onclick="openFeature('评论')">评论 23</button><button onclick="openFeature('分享')">分享 7</button></div>
+        </article>
+        <article class="post">
+          <div class="user"><div class="avatar a2"></div><div><b>阿远今天早睡了吗</b><small>18分钟前</small></div></div>
+          <p>有人今晚一起打游戏吗😭 只打两把，我保证。</p>
+          <div class="post-meta"><button onclick="openFeature('点赞')">♡ 46</button><button onclick="openFeature('评论')">评论 17</button></div>
+        </article>
+        <article class="post">
+          <div class="user"><div class="avatar a3"></div><div><b>江渡摄影社</b><small>42分钟前 · 社区</small></div></div>
+          <p>本周主题：<strong>城市里的蓝色</strong>。不限设备，不限地点，欢迎大家投稿。</p>
+          <div class="post-meta"><button onclick="openFeature('点赞')">♡ 91</button><button onclick="openFeature('评论')">评论 14</button><button onclick="openFeature('社区参与')">参与 36</button></div>
+        </article>
+      </div>
+      <aside class="side">
+        <div class="side-card">
+          <h3>热门话题</h3>
+          <button class="topic topic-button" onclick="openFeature('# 江渡晚霞')"><span># 江渡晚霞</span><span>2.4k</span></button>
+          <button class="topic topic-button" onclick="openFeature('# 校园生活')"><span># 校园生活</span><span>1.8k</span></button>
+          <button class="topic topic-button" onclick="openFeature('# 摄影')"><span># 摄影</span><span>1.5k</span></button>
+          <button class="topic topic-button" onclick="openFeature('# 今天吃什么')"><span># 今天吃什么</span><span>1.2k</span></button>
+          <button class="topic topic-button" onclick="openFeature('# 游戏')"><span># 游戏</span><span>987</span></button>
+        </div>
+        <div class="side-card">
+          <h3>你可能感兴趣</h3>
+          <div class="recommend">登录后，回声会根据你的兴趣和互动，为你找到更适合的内容。</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <div class="feature"><div class="icon">✦</div><h3>发现你感兴趣的内容</h3><p>根据你的兴趣和互动，整理更适合你的内容。</p><button class="feature-btn" onclick="openFeature('个性化发现')">开始发现</button></div>
+    <div class="feature"><div class="icon">◎</div><h3>找到属于你的社区</h3><p>摄影、游戏、音乐、校园、科技……找到与你合拍的人。</p><button class="feature-btn" onclick="openFeature('社区')">浏览社区</button></div>
+    <div class="feature"><div class="icon">↗</div><h3>保持联系</h3><p>通过即时聊天，与朋友和社区成员保持联系。</p><button class="feature-btn" onclick="openFeature('私聊')">打开消息</button></div>
+  </section>
+</main>
+
+<main class="echo-app" id="loggedInApp">
+  <section class="app-view active" id="view-discover">
+    <div class="app-heading">
+      <div><h1>今天的回声</h1><p>根据你的浏览与互动，为你整理的内容。</p></div>
+      <span class="soft-chip">为你推荐</span>
+    </div>
+    <div class="app-grid">
+      <div class="stream">
+        <article class="app-card recommendation-card" onclick="openContentPreview('江渡吃喝指南 · 推荐内容','江渡最近突然爆火的 7 家小店，第 4 家排队两小时','周末餐饮推荐合集，整理了近期热度较高的几家店铺。')">
+          <div class="source-row"><span class="mini-avatar">吃</span><div><b>江渡吃喝指南</b><small>因为你最近浏览过「江渡」</small></div><span class="recommend-tag">推荐</span></div>
+          <h3>江渡最近突然爆火的 7 家小店，第 4 家排队两小时</h3>
+          <p>周末不知道去哪？这份“闭眼打卡”清单也许适合你。</p>
+          <div class="fake-cover cover-a">本周必吃清单</div>
+          <div class="post-meta"><button onclick="event.stopPropagation();showEchoToast('已记录你的反馈。')">不感兴趣</button><button onclick="event.stopPropagation();showEchoToast('已收藏。')">收藏</button></div>
+        </article>
+        <article class="app-card recommendation-card" onclick="openContentPreview('光影日记 · 摄影','拍日落一定要知道的 5 个构图技巧','简单介绍手机摄影中的曝光、取景和构图技巧。')">
+          <div class="source-row"><span class="mini-avatar">影</span><div><b>光影日记</b><small>因为你关注摄影相关内容</small></div><span class="recommend-tag">推荐</span></div>
+          <h3>拍日落一定要知道的 5 个构图技巧</h3>
+          <p>器材不重要，手机也能拍出“电影感”。</p>
+          <div class="fake-cover cover-b">手机摄影也能拍大片？</div>
+          <div class="post-meta"><button onclick="event.stopPropagation();showEchoToast('已记录你的反馈。')">不感兴趣</button><button onclick="event.stopPropagation();showEchoToast('已收藏。')">收藏</button></div>
+        </article>
+        <article class="app-card recommendation-card" onclick="openContentPreview('今日测一测 · 热门内容','你最适合哪一种城市生活？3 分钟测出答案','一则普通的互动测试内容，根据选项生成娱乐性质的城市生活标签。')">
+          <div class="source-row"><span class="mini-avatar">测</span><div><b>今日测一测</b><small>热门内容</small></div><span class="recommend-tag">推荐</span></div>
+          <h3>你最适合哪一种城市生活？3 分钟测出答案</h3>
+          <p>据说第一题就能看出你最近最在意什么。</p>
+          <div class="fake-cover cover-c">测测你的城市人格</div>
+        </article>
+      </div>
+      <aside class="app-side">
+        <div class="app-side-card"><h3>推荐理由</h3><p>这些内容来自你近期的浏览、关注和互动记录。</p><button class="plain-link" onclick="showEchoToast('推荐设置将在后续开放。')">管理推荐偏好 →</button></div>
+        <div class="app-side-card"><h3>稍后再看</h3><p class="muted">你还没有收藏新的内容。</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-community">
+    <div class="app-heading"><div><h1>社区</h1><p>你关注的社区与官方账号动态。</p></div></div>
+    <div class="channel-list">
+      <article class="channel-card"><span class="channel-icon">摄</span><div class="channel-main"><div class="channel-title"><b>江渡摄影</b><span>官方账号</span></div><h3>本周征集｜城市里的蓝色</h3><p>不限设备、不限地点，投稿将在周日统一展示。</p><small>今天 18:40 · 阅读 2.1k</small></div><button onclick="openContentPreview('江渡摄影 · 官方账号','本周征集｜城市里的蓝色','本周摄影主题征集开放，投稿将在周日统一展示。')">查看</button></article>
+      <article class="channel-card"><span class="channel-icon">校</span><div class="channel-main"><div class="channel-title"><b>江渡校园通</b><span>校园资讯</span></div><h3>新学期校车时刻表更新</h3><p>部分线路自周一开始调整，请提前查看。</p><small>今天 16:12 · 阅读 5.8k</small></div><button onclick="openContentPreview('江渡校园通 · 校园资讯','新学期校车时刻表更新','部分校车线路将在新学期调整运行时间，具体安排请以学校通知为准。')">查看</button></article>
+      <article class="channel-card"><span class="channel-icon">城</span><div class="channel-main"><div class="channel-title"><b>今日江渡</b><span>城市资讯</span></div><h3>白榆桥周边夜间照明维护公告</h3><p>维护期间部分步行区域将临时调整通行路线。</p><small>昨天 21:03 · 阅读 8.4k</small></div><button onclick="openContentPreview('今日江渡 · 城市资讯','白榆桥周边夜间照明维护公告','白榆桥周边将进行常规夜间照明维护，部分步行区域临时调整通行路线。')">查看</button></article>
+      <article class="channel-card"><span class="channel-icon">数</span><div class="channel-main"><div class="channel-title"><b>数码观察</b><span>科技</span></div><h3>为什么越来越多平台强调“懂你”？</h3><p>从内容分发到个性化主页，推荐已经成为产品的基础能力。</p><small>昨天 17:25 · 阅读 3.6k</small></div><button onclick="openContentPreview('数码观察 · 科技','为什么越来越多平台强调“懂你”？','一篇关于内容推荐和个性化产品趋势的普通行业文章。')">查看</button></article>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-hot">
+    <div class="app-heading"><div><h1>热门</h1><p>此刻大家正在讨论的话题。</p></div><span class="soft-chip">实时榜</span></div>
+    <div class="hot-board">
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 2.4万讨论','# 江渡晚霞','今天江渡的晚霞照片很多，讨论主要是拍摄地点和手机随手拍。')"><span class="rank top">1</span><div><b># 江渡晚霞</b><small>2.4万讨论</small></div><span class="trend">热</span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 1.9万讨论','# 今天吃什么','大家正在分享学校附近、公司附近和江渡城区的餐馆推荐。')"><span class="rank top">2</span><div><b># 今天吃什么</b><small>1.9万讨论</small></div><span class="trend">热</span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 1.6万讨论','# 开学第一周','新学期课程、社团和校园生活相关的普通讨论。')"><span class="rank top">3</span><div><b># 开学第一周</b><small>1.6万讨论</small></div><span class="trend">新</span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 1.2万讨论','# 城市摄影','城市街景、建筑和日常随拍相关讨论。')"><span class="rank">4</span><div><b># 城市摄影</b><small>1.2万讨论</small></div><span></span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 9,870讨论','# 最近在玩的游戏','玩家正在分享最近玩过的游戏和组队信息。')"><span class="rank">5</span><div><b># 最近在玩的游戏</b><small>9,870讨论</small></div><span></span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 8,420讨论','# 江渡周末去哪','江渡周末活动、公园和展览的普通推荐。')"><span class="rank">6</span><div><b># 江渡周末去哪</b><small>8,420讨论</small></div><span></span></button>
+      <button class="hot-row" onclick="openContentPreview('热门话题 · 7,910讨论','# 手机摄影挑战','使用手机完成指定摄影主题的社区挑战。')"><span class="rank">7</span><div><b># 手机摄影挑战</b><small>7,910讨论</small></div><span></span></button>
+    </div>
+  </section>
+
+
+  <section class="app-view" id="view-messages">
+    <div class="messages-shell">
+      <aside class="conversation-list">
+        <div class="messages-title"><h2>消息</h2><span id="messageUnreadTotal">10 未读</span></div>
+        <button class="conversation active" data-chat="back" onclick="selectConversation(this,'back')"><span class="chat-avatar back-avatar">回</span><div><b>回头</b><p>我之后不会再上这个号。</p></div><div class="conversation-meta"><time>07/18</time></div></button>
+        <button class="conversation" data-chat="chen" data-unread="3" onclick="selectConversation(this,'chen')"><span class="chat-avatar chen-avatar">屿</span><div><b>陈屿</b><p>林沐，你到底去哪了？</p></div><div class="conversation-meta"><time>07/20</time><span class="unread-badge">3</span></div></button>
+        <button class="conversation" data-chat="wan" data-unread="3" onclick="selectConversation(this,'wan')"><span class="chat-avatar wan-avatar">婉</span><div><b>婉婉</b><p>看到消息回我一下，大家都在找你</p></div><div class="conversation-meta"><time>07/20</time><span class="unread-badge">3</span></div></button>
+        <button class="conversation" data-chat="photo" data-unread="1" onclick="selectConversation(this,'photo')"><span class="chat-avatar photo-avatar">摄</span><div><b>江渡摄影社</b><p>林沐，看到消息的话联系我们一下。</p></div><div class="conversation-meta"><time>07/21</time><span class="unread-badge">1</span></div></button>
+        <button class="conversation" data-chat="media" onclick="selectConversation(this,'media')"><span class="chat-avatar media-avatar">媒</span><div><b>校媒中心</b><p>0516采访整理也已收到。</p></div><div class="conversation-meta"><time>06/03</time></div></button>
+        <button class="conversation" data-chat="zhou" data-unread="3" onclick="selectConversation(this,'zhou')"><span class="chat-avatar class-avatar">晴</span><div><b>周晴</b><p>看到消息回一下吧，大家都挺担心你的</p></div><div class="conversation-meta"><time>07/20</time><span class="unread-badge">3</span></div></button>
+      </aside>
+      <section class="chat-pane">
+        <div class="chat-header"><div><h3 id="chatName">回头</h3><span id="chatStatus">最后活跃：2024年7月18日</span></div><button onclick="showEchoToast('聊天信息。')">•••</button></div>
+        <div class="chat-history" id="chatHistory"></div>
+        <div class="chat-compose">
+          <div class="chat-tools">
+            <button onclick="cannotSendMessage()" title="表情">☺</button>
+            <button onclick="cannotSendMessage()" title="文件">▱</button>
+            <button onclick="cannotSendMessage()" title="截图">⌗</button>
+          </div>
+          <div class="chat-compose-main">
+            <textarea placeholder="输入消息…" readonly onclick="cannotSendMessage()"></textarea>
+            <button class="send-btn" onclick="cannotSendMessage()">发送</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+
+  <section class="app-view" id="view-help">
+    <div class="help-layout">
+      <aside class="help-sidebar">
+        <h2>帮助中心</h2>
+        <button class="active" onclick="showHelpArticle(this,'overview')">帮助首页</button>
+        <button onclick="showHelpArticle(this,'account')">账号与安全</button>
+        <button onclick="showHelpArticle(this,'privacy')">隐私与数据</button>
+        <button onclick="showHelpArticle(this,'messages')">消息与社区</button>
+      </aside>
+      <section class="help-content">
+        <div class="help-search"><input id="helpSearchInput" placeholder="搜索帮助内容，例如：丢失数据"><button onclick="searchHelp()">搜索</button></div>
+
+        <div class="help-article active" id="help-overview">
+          <span class="help-kicker">回声帮助中心</span>
+          <h1>有什么可以帮你？</h1>
+          <div class="help-question-grid">
+            <button onclick="openHelp('account')"><b>账号与安全</b><span>登录、安全验证、账号信息</span></button>
+            <button onclick="openHelp('privacy')"><b>隐私与数据</b><span>历史数据、删除与同步</span></button>
+            <button onclick="openHelp('messages')"><b>消息与社区</b><span>私信、社区内容与举报</span></button>
+          </div>
+          <h3 class="help-section-title">常见问题</h3>
+          <button class="faq-row" onclick="openHelp('download-guide')"><strong>如何下载我的回声数据？</strong><span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">如何修改账号信息？<span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">删除动态后还能恢复吗？<span>›</span></button>
+        </div>
+
+        <div class="help-article" id="help-download-guide">
+          <button class="article-back" onclick="openHelp('overview')">← 返回帮助中心</button>
+          <span class="help-kicker">隐私与数据</span>
+          <h1>如何下载我的回声数据？</h1>
+          <p>如果你需要查找当前账号中丢失、已删除或无法正常显示的历史数据，可以通过账号页面进入「隐私与数据」进行恢复。</p>
+          <div class="help-note">
+            <b>操作步骤</b>
+            <p><strong>1.</strong> 点击页面右上角的账号名「木棉」。</p>
+            <p><strong>2.</strong> 在个人主页中选择「隐私与数据」。</p>
+            <p><strong>3.</strong> 点击「查找丢失的数据」，按照页面提示检查并恢复历史数据。</p>
+          </div>
+          <p style="color:var(--muted);font-size:14px;">部分已删除或不可见的历史数据可能需要完成额外验证后才能恢复。</p>
+        </div>
+
+        <div class="help-article" id="help-account">
+          <span class="help-kicker">账号与安全</span><h1>账号与安全</h1>
+          <p>你可以管理登录方式、安全验证以及基础账号信息。</p>
+          <button class="faq-row" onclick="showEchoToast('当前账号已完成安全验证。')">安全验证说明<span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">无法登录账号怎么办？<span>›</span></button>
+        </div>
+
+        <div class="help-article" id="help-privacy">
+          <span class="help-kicker">隐私与数据</span><h1>隐私与数据</h1>
+          <p>了解回声如何处理账号数据，以及管理和查找账号中的历史数据。</p>
+          <button class="faq-row" onclick="openHelp('lostdata')"><b>查找丢失的数据</b><span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">账号数据说明<span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">删除与清理<span>›</span></button>
+        </div>
+
+        <div class="help-article" id="help-lostdata">
+          <button class="article-back" onclick="openHelp('privacy')">← 返回隐私与数据</button>
+          <span class="help-kicker">隐私与数据</span>
+          <h1>查找丢失的数据</h1>
+          <p>检查当前账号中已删除、同步异常或无法正常显示的历史数据。</p>
+          <div id="lostDataStart" class="lost-data-start">
+            <div class="lost-data-icon">↻</div>
+            <h3>历史数据检查</h3>
+            <p>系统将检查消息、文件以及当前不可见的历史记录。</p>
+            <button class="lost-primary" onclick="startLostDataScan()">开始查找</button>
+          </div>
+          <div id="lostDataScanning" class="lost-scan" style="display:none">
+            <div class="scan-spinner"></div>
+            <h3>正在查找丢失的数据……</h3>
+            <p id="scanStatus">正在检查历史消息……</p>
+          </div>
+          <div id="lostDataResults" style="display:none">
+            <div class="lost-complete"><b>查找完成</b><span>检测到 3 项已删除或无法正常显示的历史数据。</span></div>
+            <div class="lost-file-list">
+              <div class="lost-file"><div class="file-type chat">CHAT</div><div><b>聊天记录</b><span>回头 / 木棉 · 2024-07-16</span></div><em>已删除</em></div>
+              <div class="lost-file"><div class="file-type pdf">PDF</div><div><b>项目调查摘要.pdf</b><span>2024-07-17</span></div><em>已删除</em></div>
+              <div class="lost-file"><div class="file-type threat">CHAT</div><div><b>聊天记录</b><span>NULL / 木棉 · 2024-07-17 — 2024-07-19</span></div><em>已删除</em></div>
+            </div>
+            <button class="retained-button" onclick="openRetainedVerify()">RETAINED</button>
+          </div>
+          <div id="retainedRecovered" style="display:none">
+            <div class="lost-complete recovered"><b>已恢复 3 项历史数据</b><span>retained 数据已恢复，可点击查看。</span></div>
+            <div class="lost-file-list">
+              <button class="lost-file recovered-file" onclick="showRecovered('back')"><div class="file-type chat">CHAT</div><div><b>聊天记录</b><span>回头 / 木棉 · 2024-07-16</span></div><em>查看 ›</em></button>
+              <button class="lost-file recovered-file" onclick="showRecovered('pdf')"><div class="file-type pdf">PDF</div><div><b>项目调查摘要.pdf</b><span>2024-07-17</span></div><em>查看 ›</em></button>
+              <button class="lost-file recovered-file" onclick="showRecovered('null')"><div class="file-type threat">CHAT</div><div><b>聊天记录</b><span>NULL / 木棉 · 2024-07-17 — 2024-07-19</span></div><em>查看 ›</em></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="help-article" id="help-messages">
+          <span class="help-kicker">消息与社区</span><h1>消息与社区</h1>
+          <p>了解私信、社区内容、屏蔽和举报功能。</p>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">私信功能说明<span>›</span></button>
+          <button class="faq-row" onclick="showEchoToast('帮助内容将在后续补充。')">社区内容管理规则<span>›</span></button>
+        </div>
+
+
+      </section>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-profile">
+    <div class="profile-shell">
+      <section class="profile-card">
+        <div class="profile-cover"></div>
+        <div class="profile-body">
+          <div class="profile-avatar">木</div>
+          <div class="profile-top"><div><h1>木棉</h1><p>@mumian_47</p></div><button onclick="showEchoToast('个人资料编辑功能不可用。')">编辑资料</button></div>
+          <p class="profile-signature">“我只是想把看到的东西留下来。”</p>
+          <div class="profile-info"><span>人文与传媒学院 · 新闻学</span><span>江渡</span></div>
+          <div class="profile-stats"><div><b>86</b><span>关注</span></div><div><b>214</b><span>关注者</span></div><div><b>37</b><span>动态</span></div></div>
+        </div>
+      </section>
+      <aside class="profile-menu">
+        <h3>账号</h3>
+        <button onclick="showAppView('moments')">我的动态<span>›</span></button>
+        <button onclick="showAppView('favorites')">我的收藏<span>›</span></button>
+        <button onclick="handleNav('help'); openHelp('account');">账号与安全<span>›</span></button>
+        <button onclick="handleNav('help'); openHelp('privacy');">隐私与数据<span>›</span></button>
+        <button class="danger-link" onclick="openLogoutConfirm()">退出登录<span>›</span></button>
+      </aside>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-moments">
+    <div class="profile-subview">
+      <div class="profile-subview-head"><button onclick="showAppView('profile')">← 返回个人主页</button><h1>我的动态</h1></div>
+      <div class="mood-grid">
+        <article class="mood-card"><div class="mood-date">2024-06-03 · 照片</div><h3>《日出》</h3><p>今天收到消息啦。<br>居然真的获奖了 ☀️</p><img src="assets/images/sunrise.png" alt="林沐摄影作品《日出》"></article>
+        <article class="mood-card"><div class="mood-date">2024-05-16 · 小记</div><p>第一次正经做采访。<br>开始之前紧张得要死，真正聊起来以后反而觉得时间过得特别快。</p><img src="assets/images/guyan-linmu.png" alt="采访活动记录"></article>
+        <article class="mood-card"><div class="mood-date">2024-04-27 · 照片</div><h3>《雨后的南门》</h3><p>雨停以后学校突然变得很好看。</p></article>
+        <article class="mood-card"><div class="mood-date">2024-04-09 · 小记</div><p>最近整理采访录音的时间已经比写作业的时间长了。</p></article>
+        <article class="mood-card"><div class="mood-date">2024-03-23 · 照片</div><h3>《旧城区的最后一家录像厅》</h3><p>走了很远才找到。<br>老板说下个月可能就不开了。</p></article>
+        <article class="mood-card"><div class="mood-date">2024-03-08 · 小记</div><p>新学期。<br>希望今年能多拍一点，多写一点，也多出去看看。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-favorites">
+    <div class="profile-subview">
+      <div class="profile-subview-head"><button onclick="showAppView('profile')">← 返回个人主页</button><h1>我的收藏</h1></div>
+      <div class="saved-list">
+        <button class="saved-card" onclick="openContentPreview('江渡生活 · 2024-05-28','江渡人私藏的 8 家深夜食堂','从学校南门的小面馆，到白榆路营业到凌晨两点的砂锅店……')"><div class="saved-meta">江渡生活 · 2024-05-28</div><h3>🍜 江渡人私藏的 8 家深夜食堂</h3><p>从学校南门的小面馆，到白榆路营业到凌晨两点的砂锅店……</p><span class="saved-tag">已收藏</span></button>
+        <button class="saved-card" onclick="openAwardFavorite()"><div class="saved-meta">江渡大学 · 2024-06-03</div><h3>📷 我校学生作品在江渡市大学生摄影作品评选中获奖</h3><p>江渡大学多名学生作品在本届大学生摄影作品评选中获奖……</p><span class="saved-tag">已收藏</span></button>
+        <button class="saved-card key-save" onclick="openShenFavorite()"><div class="saved-meta">栖川科技 · 2024-06-26</div><h3>专访沈川：让“回声”更早理解用户真正需要什么</h3><p>栖川科技创始人兼首席执行官沈川近日接受采访，谈及回声产品未来的发展方向……</p><span class="saved-tag">已收藏</span><div class="saved-time">收藏时间：2024-07-15</div></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-view" id="view-person">
+    <div class="person-profile-shell">
+      <button class="person-back" onclick="returnFromPersonProfile()">← 返回</button>
+      <section class="person-profile-card">
+        <div class="person-cover" id="personCover"></div>
+        <div class="person-body">
+          <div class="person-head">
+            <div class="person-avatar" id="personAvatar">回</div>
+            <span class="person-status" id="personStatus">账号正常</span>
+          </div>
+
+          <div class="person-name-row">
+            <h1 id="personName">回头</h1>
+            <p id="personHandle">@turnback</p>
+          </div>
+
+          <p class="person-signature" id="personSignature"></p>
+          <p id="personBio" style="margin:-8px 0 18px;color:#8a8d99;font-size:13px;line-height:1.65"></p>
+          <div class="person-info" id="personInfo"></div>
+
+          <div class="person-posts" id="personPosts"></div>
+        </div>
+      </section>
+</main>
+
+
+<footer>
+  <span>© 2022–2026 回声 ECHO · 栖川科技有限公司</span>
+  <span>隐私 · 用户协议 · 帮助中心</span>
+</footer>
+
+
+
+<div class="echo-toast" id="echoToast"></div>
+
+<div class="content-preview" id="contentPreview">
+  <div class="content-preview-card">
+    <button class="preview-close" onclick="closeContentPreview()">×</button>
+    <div class="preview-source" id="previewSource"></div>
+    <h2 id="previewTitle"></h2>
+    <p id="previewText"></p>
+    <div class="preview-status">此内容没有更多可查看的信息</div>
+    <button class="preview-back" onclick="closeContentPreview()">返回</button>
+  </div>
+</div>
+
+
+<div class="feature-panel" id="featurePanel">
+  <div class="feature-panel-card">
+    <button class="feature-panel-close" onclick="closeFeaturePanel()">×</button>
+    <div class="feature-panel-kicker">ECHO</div>
+    <h2 id="featurePanelTitle">回声</h2>
+    <p id="featurePanelText">该功能已解锁。</p>
+  </div>
+</div>
+
+
+<div class="modal" id="retainedVerifyModal">
+  <div class="retained-verify-card">
+    <button class="modal-close" onclick="closeRetainedVerify()" aria-label="关闭">×</button>
+    <span class="help-kicker">历史数据验证</span>
+    <h2>RETAINED</h2>
+    <p>请输入安全系统提示语以恢复检测到的历史数据。</p>
+    <div class="retained-question">回声______</div>
+    <input id="retainedAnswer" autocomplete="off" placeholder="请输入答案">
+    <div class="retained-error" id="retainedError"></div>
+    <div class="retained-actions"><button onclick="closeRetainedVerify()">取消</button><button class="confirm" onclick="verifyRetained()">确认</button></div>
+  </div>
+</div>
+<div class="modal" id="recoveredModal">
+  <div class="retained-verify-card">
+    <button class="modal-close" onclick="closeRecovered()" aria-label="关闭">×</button>
+    <div id="recoveredContent" class="recovered-modal-body"></div>
+  </div>
+</div>
+
+
+<div id="logoutConfirmModal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+  <div class="logout-confirm-card">
+    <h2 id="logoutConfirmTitle">确认退出登录？</h2>
+    <p>退出后，需要重新验证账号才能再次进入木棉的回声。</p>
+    <div class="logout-confirm-actions">
+      <button class="cancel" onclick="closeLogoutConfirm()">取消</button>
+      <button class="confirm" onclick="confirmLogout()">确认退出</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeLogin()" aria-label="关闭">×</button>
+
+    <div id="loginStep1">
+      <div class="modal-logo">
+        <img src="assets/images/echo.png" alt="回声">
+      </div>
+      <h2>欢迎回到回声</h2>
+      <p class="modal-subtitle">请输入你在回声使用的称呼</p>
+
+      <label class="login-label" for="echoNickname">称呼</label>
+      <input
+        class="login-input"
+        id="echoNickname"
+        type="text"
+        placeholder="请输入称呼"
+        autocomplete="off"
+      >
+
+      <div class="login-error" id="nicknameError"></div>
+      <button class="login-submit" onclick="continueLogin()">继续</button>
+    </div>
+
+    <div id="loginStep2" style="display:none;">
+      <div class="modal-logo">
+        <img src="assets/images/echo.png" alt="回声">
+      </div>
+      <h2>安全验证</h2>
+      <p class="modal-subtitle">为确认账号归属，请回答你设置的安全问题：</p>
+
+      <div class="security-question">获奖那次拍日出的地方？（拼音）</div>
+
+      <label class="login-label" for="securityAnswer">答案</label>
+      <input
+        class="login-input"
+        id="securityAnswer"
+        type="text"
+        placeholder="请输入答案"
+        autocomplete="off"
+      >
+
+      <div class="login-error" id="securityError"></div>
+      <button class="login-submit" onclick="verifySecurityAnswer()">确认登录</button>
+      <button class="login-back" onclick="backToNickname()">返回</button>
+    </div>
+
+    <div id="loginSuccess" style="display:none;">
+      <div class="modal-logo">
+        <img src="assets/images/echo.png" alt="回声">
+      </div>
+      <h2>欢迎回来，木棉。</h2>
+      <p class="modal-subtitle">身份验证成功，正在进入你的回声。</p>
+    </div>
+  </div>
+</div>
+
+
+
+<button class="echo-trigger-notice" id="echoTriggerNotice" type="button" onclick="openTriggeredEcho()" aria-label="打开回声新消息">
+  <span class="echo-trigger-notice-icon"><img src="assets/images/echo.png" alt="回声"></span>
+  <span class="echo-trigger-notice-copy"><b>回声</b><span>您收到了一条新的消息</span></span>
+  <span class="echo-trigger-notice-arrow">›</span>
+</button>
+
+<script>
+
+let echoLoggedIn = false;
+let echoToastTimer = null;
+
+function showEchoToast(message){
+  const toast = document.getElementById('echoToast');
+  if(!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(echoToastTimer);
+  echoToastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function openFeature(name){
+  if(!echoLoggedIn){
+    showEchoToast('请先登录回声后使用此功能。');
+    return;
+  }
+
+  const panel = document.getElementById('featurePanel');
+  const title = document.getElementById('featurePanelTitle');
+  const text = document.getElementById('featurePanelText');
+
+  if(title) title.textContent = name;
+  if(text){
+    text.textContent = name === '私聊'
+      ? '消息功能已解锁。这里之后可以接入木棉的私聊列表。'
+      : '该功能已解锁，后续可以继续加入对应内容。';
+  }
+  if(panel) panel.classList.add('show');
+}
+
+function closeFeaturePanel(){
+  document.getElementById('featurePanel')?.classList.remove('show');
+}
+
+function searchCases(){
+  const input = document.getElementById('caseSearchInput');
+  const result = document.getElementById('caseSearchResult');
+  if(!input || !result) return;
+
+  const keyword = input.value.trim();
+  const key = keyword.toLowerCase();
+
+  if(!keyword){
+    result.innerHTML = '<div class="account-search-empty">请输入关键词。</div>';
+    result.classList.add('show');
+    return;
+  }
+
+  if(!echoLoggedIn){
+    result.innerHTML = '<div class="account-search-empty">未找到相关内容。</div>';
+    result.classList.add('show');
+    return;
+  }
+
+  let accountKey = null;
+
+  if(key === 'echo7' || key === 'echo 7'){
+    result.innerHTML = `
+      <div class="account-search-result" style="cursor:default;align-items:flex-start">
+        <span class="account-search-avatar" style="font-size:13px;font-weight:800">E7</span>
+        <span class="account-search-copy">
+          <span class="account-search-name">ECHO7</span>
+          <span class="account-search-handle" style="margin-top:5px">根据社区规定，该内容不公开。</span>
+        </span>
+      </div>`;
+    result.classList.add('show');
+    return;
+  }
+
+  if(key === '回头' || key === '@turnback' || key === 'turnback' || key === 'guyan' || key === '顾言'){
+    accountKey = 'back';
+  }else if(key === '陈屿' || key === 'chenyu' || key === '@chenyu'){
+    accountKey = 'chen';
+  }else if(key === '唐婉' || key === '婉婉' || key === 'wanwan_t' || key === '@wanwan_t'){
+    accountKey = 'wan';
+  }else if(key === 'null' || key === '@null'){
+    accountKey = 'null';
+  }
+
+  if(!accountKey){
+    result.innerHTML = '<div class="account-search-empty">未找到相关内容。</div>';
+    result.classList.add('show');
+    return;
+  }
+
+  const account = echoPeople[accountKey];
+  result.innerHTML = `
+    <button class="account-search-result" onclick="openPersonProfile('${accountKey}')">
+      <span class="account-search-avatar">${account.avatar}</span>
+      <span class="account-search-copy">
+        <span class="account-search-name">${account.name}</span>
+        <span class="account-search-handle">${account.handle}</span>
+      </span>
+      <span class="account-search-arrow">›</span>
+    </button>
+  `;
+  result.classList.add('show');
+}
+
+document.getElementById('caseSearchInput')?.addEventListener('keydown', function(e){
+  if(e.key === 'Enter') searchCases();
+});
+
+document.addEventListener('click', function(e){
+  const wrap = document.querySelector('.case-search-wrap');
+  const result = document.getElementById('caseSearchResult');
+  if(wrap && result && !wrap.contains(e.target)){
+    result.classList.remove('show');
+  }
+});
+
+
+
+function openLogoutConfirm(){
+  document.getElementById('logoutConfirmModal')?.classList.add('show');
+}
+function closeLogoutConfirm(){
+  document.getElementById('logoutConfirmModal')?.classList.remove('show');
+}
+function confirmLogout(){
+  closeLogoutConfirm();
+  echoLoggedIn = false;
+  document.body.classList.remove('logged-in');
+  document.getElementById('loggedInApp')?.classList.remove('show');
+  document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('caseSearchResult')?.classList.remove('show');
+  const searchInput = document.getElementById('caseSearchInput');
+  if(searchInput) searchInput.value = '';
+  const loginButton = document.getElementById('loginButton');
+  if(loginButton){
+    loginButton.textContent = '登录';
+    loginButton.onclick = openLogin;
+  }
+  resetEchoLogin();
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(() => showEchoToast('已退出登录。'), 180);
+}
+
+document.getElementById('logoutConfirmModal')?.addEventListener('click', function(e){
+  if(e.target === this) closeLogoutConfirm();
+});
+
+function openLogin(){ document.getElementById('loginModal').classList.add('show'); resetEchoLogin(); setTimeout(() => document.getElementById('echoNickname')?.focus(), 50); }
+function closeLogin(){ document.getElementById('loginModal').classList.remove('show'); }
+
+
+
+function resetEchoLogin(){
+  const step1 = document.getElementById('loginStep1');
+  const step2 = document.getElementById('loginStep2');
+  const success = document.getElementById('loginSuccess');
+  if(step1) step1.style.display = 'block';
+  if(step2) step2.style.display = 'none';
+  if(success) success.style.display = 'none';
+
+  const nickname = document.getElementById('echoNickname');
+  const answer = document.getElementById('securityAnswer');
+  const nErr = document.getElementById('nicknameError');
+  const sErr = document.getElementById('securityError');
+
+  if(nickname) nickname.value = '';
+  if(answer) answer.value = '';
+  if(nErr) nErr.textContent = '';
+  if(sErr) sErr.textContent = '';
+}
+
+function continueLogin(){
+  const input = document.getElementById('echoNickname');
+  const error = document.getElementById('nicknameError');
+  const value = input ? input.value.trim() : '';
+
+  if(value !== 'mumian_47'){
+    if(error) error.textContent = '没有找到使用这个称呼的账号。';
+    return;
+  }
+
+  if(error) error.textContent = '';
+  document.getElementById('loginStep1').style.display = 'none';
+  document.getElementById('loginStep2').style.display = 'block';
+  setTimeout(() => document.getElementById('securityAnswer')?.focus(), 50);
+}
+
+function verifySecurityAnswer(){
+  const input = document.getElementById('securityAnswer');
+  const error = document.getElementById('securityError');
+  const normalized = (input ? input.value : '').toLowerCase().replace(/\s+/g, '');
+
+  if(normalized !== 'baiyuqiao'){
+    if(error) error.textContent = '答案不正确，请重新输入。';
+    return;
+  }
+
+  if(error) error.textContent = '';
+  echoLoggedIn = true;
+  document.body.classList.add('logged-in');
+  document.getElementById('loggedInApp').classList.add('show');
+  showAppView('discover');
+
+  document.getElementById('loginStep2').style.display = 'none';
+  document.getElementById('loginSuccess').style.display = 'block';
+
+  const loginButton = document.getElementById('loginButton');
+  if(loginButton){
+    loginButton.textContent = '木棉';
+    loginButton.onclick = openProfile;
+  }
+
+  setTimeout(() => {
+    closeLogin();
+    showEchoToast('登录成功，欢迎回来，木棉。');
+  }, 700);
+}
+
+function backToNickname(){
+  document.getElementById('loginStep2').style.display = 'none';
+  document.getElementById('loginStep1').style.display = 'block';
+  document.getElementById('securityError').textContent = '';
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  const modal = document.getElementById('loginModal');
+  if(!modal || !modal.classList.contains('show')) return;
+
+  if(document.getElementById('loginStep1')?.style.display !== 'none'){
+    continueLogin();
+  }else if(document.getElementById('loginStep2')?.style.display !== 'none'){
+    verifySecurityAnswer();
+  }
+});
+
+
+
+
+function openAwardFavorite(){
+  openContentPreview('江渡大学 · 2024-06-03','我校学生作品在江渡市大学生摄影作品评选中获奖','江渡大学多名学生作品在本届江渡市大学生摄影作品评选中获奖。其中，人文与传媒学院新闻学专业学生林沐的摄影作品《日出》获得二等奖。获奖作品及学生相关创作详见校媒中心。');
+}
+function openShenFavorite(){
+  const html = `<span class="help-kicker">栖川科技 · 2024-06-26</span><h2>专访沈川：让“回声”更早理解用户真正需要什么</h2><p>栖川科技创始人兼首席执行官沈川近日接受采访，谈及“回声”的产品方向与内部技术项目进展。</p><p>沈川表示，公司一项新的内部技术项目已经完成阶段性测试，部分能力正在逐步接入“回声”的推荐与内容服务体系。其目标之一，是在用户尚未明确表达需求之前，更早判断当前更值得优先呈现的信息。</p><p>“好的产品不应该要求用户每一次都重新说明自己想要什么。真正成熟的技术，应该学会理解那些没有被说出来的选择。”</p><p>他将这一变化称为“回声体验的一次自然升级”，并表示：“我们并不是替用户做决定。我们只是把更合适的答案提前放到他们面前。选择仍然属于用户，只是过程会变得更简单。”</p><p>采访同时提到，栖川科技将在2024年对部分数据技术、推荐系统与产品岗位进行职责调整，重新划分部分项目成员范围，并加强核心产品与数据团队之间的协作。随着相关技术逐步进入回声体系，部分人员职责及项目归属也将重新调整。</p><div class="preview-status">收藏时间：2024-07-15</div>`;
+  document.getElementById('recoveredContent').innerHTML = html;
+  document.getElementById('recoveredModal').classList.add('show');
+}
+
+function openContentPreview(source,title,text){
+  document.getElementById('previewSource').textContent = source;
+  document.getElementById('previewTitle').textContent = title;
+  document.getElementById('previewText').textContent = text;
+  document.getElementById('contentPreview').classList.add('show');
+}
+function closeContentPreview(){
+  document.getElementById('contentPreview').classList.remove('show');
+}
+
+function handleNav(view){
+  if(!echoLoggedIn){
+    showEchoToast('请先登录回声后使用此功能。');
+    return;
+  }
+  showAppView(view);
+}
+
+function showAppView(view){
+  document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + view);
+  if(target) target.classList.add('active');
+
+  document.querySelectorAll('#mainNav button[data-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+let lastEchoViewBeforePerson = 'discover';
+
+const echoPeople = {
+  back:{
+    avatar:'回',
+    name:'回头',
+    handle:'@turnback',
+    signature:'“有些东西删掉，不代表它不存在。”',
+    status:'已停止活动 · 最后活跃：2024年7月18日',
+    bio:'这个账号已经很久没有更新。',
+    info:[
+      ['所在地','江渡'],
+      ['联系邮箱','guyan@qichuan-tech.cn'],
+      ['加入回声','2021年4月']
+    ],
+    posts:[]
+  },
+
+  chen:{
+    avatar:'屿',
+    name:'陈屿',
+    handle:'@chenyu',
+    signature:'“Bug 可以慢慢修，觉还是要睡的。”',
+    status:'账号正常',
+    bio:'软件工程师。偶尔发工作，偶尔发生活。',
+    info:[
+      ['姓名','陈屿'],
+      ['年龄','26'],
+      ['职业','软件工程师'],
+      ['所在地','江渡'],
+      ['加入回声','2021年4月']
+    ],
+    posts:[
+      ['2026-08-18','最近又想起一个很久没见的人。<br>不知道她现在过得怎么样。'],
+      ['2026-06-17','又到这一天了。<br>江渡今天的日出应该也很好看吧。'],
+      ['2026-03-12','23:18。<br>今天就当准时下班了。']
+    ]
+  },
+
+  null:{
+    avatar:'N',
+    name:'NULL',
+    handle:'@NULL',
+    signature:'“你一直都知道我是谁。”',
+    status:'账号状态异常',
+    bio:'由于账号状态异常，部分个人资料及历史内容暂时无法显示。',
+    info:[
+      ['加入回声','2023年6月'],
+      ['公开内容','当前不可见']
+    ],
+    posts:[]
+  },
+
+  wan:{
+    avatar:'婉',
+    name:'唐婉',
+    handle:'@wanwan_t',
+    signature:'“今天吃什么是每天最重要的问题。”',
+    status:'账号正常',
+    bio:'毕业以后依然在认真研究每天吃什么。',
+    info:[
+      ['姓名','唐婉'],
+      ['年龄','24'],
+      ['所在地','江渡'],
+      ['加入回声','2022年9月']
+    ],
+    posts:[
+      ['2026-08-26','连续加班第三天。<br>我宣布奶茶属于工作用品。'],
+      ['2026-06-03','翻相册翻到大学时候的照片。<br>怎么感觉也没过去多久。'],
+      ['2026-04-21','下班以后最大的难题：<br>吃什么。']
+    ]
+  }
+};
+
+function updateEchoTriggerNotice(){
+  const notice=document.getElementById('echoTriggerNotice');
+  if(!notice)return;
+  const pending=localStorage.getItem('null_searched')==='1' && localStorage.getItem('null_message_read')!=='1';
+  notice.classList.toggle('show',pending);
+}
+
+function fireNullSearchTrigger(){
+  const firstTrigger=localStorage.getItem('null_searched')!=='1';
+  localStorage.setItem('null_searched','1');
+  if(firstTrigger){
+    localStorage.removeItem('null_message_read');
+    localStorage.removeItem('transfer_message_read');
+  }
+  updateEchoTriggerNotice();
+}
+
+function openTriggeredEcho(){
+  window.location.href='game.html?open=echo&chat=null';
+}
+
+function openPersonProfile(key){
+  if(key === 'null'){
+    fireNullSearchTrigger();
+  }
+  if(!echoLoggedIn){
+    showEchoToast('请先登录回声后使用此功能。');
+    return;
+  }
+
+  const person = echoPeople[key];
+  if(!person) return;
+
+  const activeView = document.querySelector('.app-view.active');
+  if(activeView && activeView.id !== 'view-person'){
+    lastEchoViewBeforePerson = activeView.id.replace('view-','');
+  }
+
+  document.getElementById('caseSearchResult')?.classList.remove('show');
+
+  document.getElementById('personAvatar').textContent = person.avatar;
+  document.getElementById('personName').textContent = person.name;
+  document.getElementById('personHandle').textContent = person.handle;
+  document.getElementById('personSignature').textContent = person.signature;
+  document.getElementById('personStatus').textContent = person.status;
+  document.getElementById('personBio').textContent = person.bio || '';
+
+  document.getElementById('personInfo').innerHTML = person.info
+    .map(item => `<span><strong>${item[0]}：</strong>${item[1]}</span>`)
+    .join('');
+
+  const posts = document.getElementById('personPosts');
+  if(person.posts.length){
+    posts.innerHTML = '<h2>最近动态</h2>' + person.posts.map(post => `
+      <article class="person-post">
+        <time>${post[0]}</time>
+        <p>${post[1]}</p>
+      </article>
+    `).join('');
+  }else{
+    posts.innerHTML = '<h2>最近动态</h2><article class="person-post"><p style="color:#9a9da8">该账号暂无可查看的近期动态。</p></article>';
+  }
+
+  showAppView('person');
+  document.querySelectorAll('#mainNav button').forEach(btn => btn.classList.remove('active'));
+}
+
+function returnFromPersonProfile(){
+  const safeView = ['discover','community','hot','messages','help','profile'].includes(lastEchoViewBeforePerson)
+    ? lastEchoViewBeforePerson
+    : 'discover';
+  showAppView(safeView);
+}
+
+function openProfile(){
+  if(!echoLoggedIn){
+    showEchoToast('请先登录回声后使用此功能。');
+    return;
+  }
+  showAppView('profile');
+  document.querySelectorAll('#mainNav button').forEach(btn => btn.classList.remove('active'));
+}
+
+
+const echoChats = {
+  back:{name:'回头',status:'最后活跃：2024年7月18日',html:`
+    <div class="chat-date">2024年7月16日</div>
+    ${msg('木棉','我看完了。','21:14',true)}
+    ${msg('回头','看完就删。','21:17')}
+    ${msg('木棉','这些还不够。','21:18',true)}
+    ${msg('回头','足够证明它存在。','21:20')}
+    ${msg('木棉','但证明不了到底涉及多少人。','21:21',true)}
+    ${msg('回头','别去找原始记录。','21:24')}
+    ${msg('木棉','为什么？','21:25',true)}
+    ${msg('回头','里面不是数字，是人。','21:27')}
+    ${msg('木棉','那用户自己删掉的东西呢？','22:40',true)}
+    <div class="message-row"><div class="deleted-message">【该信息已被管理员删除】</div></div>
+    ${msg('木棉','？','22:43',true)}
+    ${msg('回头','别在这里问。','22:44')}
+    <div class="chat-date">2024年7月18日</div>
+    ${msg('回头','我之后不会再上这个号。','17:42')}
+    ${msg('木棉','为什么？','17:43',true)}
+    ${msg('回头','我能给你的都给了。','17:45')}
+    ${msg('回头','剩下的别再查。','17:46')}
+    ${msg('木棉','我不会停。','17:48',true)}
+    ${msg('回头','那至少别一个人去。','17:51')}
+    ${msg('木棉','去哪？','17:52',true)}
+    ${msg('回头','当我没说。','17:54')}
+    ${msg('木棉','回头？','18:03',true)}
+  `},
+  chen:{name:'陈屿',status:'好友',html:`
+    <div class="chat-date">2024年7月16日</div>
+    ${msg('木棉','还没睡？','23:18',true)}
+    ${msg('陈屿','在写东西<br>你呢','23:19')}
+    ${msg('木棉','看之前跟你说的那些资料','23:20',true)}
+    ${msg('陈屿','回声那个？','23:21')}
+    ${msg('木棉','嗯','23:21',true)}
+    ${msg('陈屿','还在查啊','23:22')}
+    ${msg('木棉','有点东西<br>但还不够','23:23',true)}
+    ${msg('陈屿','你最近全在弄这个','23:24')}
+    ${msg('木棉','因为越看越奇怪','23:25',true)}
+    ${msg('陈屿','别把自己搞太累','23:26')}
+    ${msg('木棉','知道啦','23:26',true)}
+    <div class="chat-date">2024年7月17日</div>
+    ${msg('陈屿','今天还在查回声？','20:16')}
+    ${msg('木棉','嗯','20:18',true)}
+    ${msg('陈屿','昨天那些还不够？','20:19')}
+    ${msg('木棉','不够<br>我看到的东西都是处理过的','20:20',true)}
+    ${msg('陈屿','你还想找原始的？','20:22')}
+    ${msg('木棉','想确认一下','20:23',true)}
+    ${msg('陈屿','我觉得别碰','20:24')}
+    ${msg('木棉','怎么你也这么说','20:25',true)}
+    ${msg('陈屿','还有谁这么说？？','20:26')}
+    ${msg('木棉','没事<br>我会保护自己的','20:27',true)}
+    ${msg('陈屿','好吧，注意安全','20:28')}
+    <div class="chat-date">2024年7月18日</div>
+    ${msg('陈屿','明天有空吗','22:07')}
+    ${msg('木棉','没空<br>有点事','22:10',true)}
+    ${msg('陈屿','行吧<br>那周末呢','22:11')}
+    ${msg('木棉','周末再说哈哈','22:13',true)}
+    ${msg('陈屿','又放我鸽子','22:14')}
+    ${msg('木棉','下次请你吃饭','22:14',true)}
+    ${msg('陈屿','截图了','22:15')}
+    <div class="unread-divider">3 条未读消息</div>
+    ${msg('陈屿','事情办完了吗？','2024-07-19 21:36',false,true)}
+    ${msg('陈屿','怎么一直不回消息<br>看到的话回我一下','2024-07-20 09:14',false,true)}
+    ${msg('陈屿','林沐，你到底去哪了？','2024-07-20 18:47',false,true)}
+  `},
+  wan:{name:'婉婉',status:'好友',html:`
+    <div class="chat-date">2024年7月17日</div>
+    ${msg('婉婉','明天下课去吃那个新开的？','16:32')}
+    ${msg('木棉','可以啊','16:35',true)}
+    ${msg('婉婉','你请','16:35')}
+    ${msg('木棉','凭什么？？','16:36',true)}
+    ${msg('婉婉','因为我没钱','16:36')}
+    ${msg('木棉','好有道理','16:37',true)}
+    <div class="chat-date">2024年7月18日</div>
+    ${msg('木棉','我明天可能有点事','18:21',true)}
+    ${msg('婉婉','又不来？','18:22')}
+    ${msg('木棉','下午应该能回来','18:23',true)}
+    ${msg('婉婉','那晚上吃饭','18:23')}
+    ${msg('木棉','行','18:24',true)}
+    <div class="unread-divider">3 条未读消息</div>
+    ${msg('婉婉','你人呢','2024-07-19 19:06',false,true)}
+    ${msg('婉婉','林沐？','2024-07-19 21:18',false,true)}
+    ${msg('婉婉','看到消息回我一下，大家都在找你','2024-07-20 10:41',false,true)}
+  `},
+  photo:{name:'江渡摄影社',status:'社区',html:`
+    <div class="chat-date">2024年7月15日</div>
+    ${msg('江渡摄影社','林沐，这周的城市摄影征集还参加吗？','14:22')}
+    ${msg('木棉','参加<br>这两天有空出去拍','14:36',true)}
+    ${msg('江渡摄影社','好，周日之前发过来就行','14:38')}
+    ${msg('木棉','OK','14:39',true)}
+    <div class="unread-divider">1 条未读消息</div>
+    ${msg('江渡摄影社','林沐，看到消息的话联系我们一下。','2024-07-21 16:08',false,true)}
+  `},
+  media:{name:'校媒中心',status:'官方账号',html:`
+    <div class="chat-date">2024年6月3日</div>
+    ${msg('校媒中心','《日出》作品信息已经更新。','11:26')}
+    ${msg('木棉','好的，谢谢老师','11:31',true)}
+    ${msg('校媒中心','0516采访整理也已收到。','11:32')}
+    ${msg('木棉','好～','11:33',true)}
+  `},
+  zhou:{name:'周晴',status:'同学',html:`
+    <div class="chat-date">2024年5月28日</div>
+    ${msg('周晴','明天第一节点名吗','22:16')}
+    ${msg('木棉','应该点','22:18',true)}
+    ${msg('周晴','完了','22:18')}
+    ${msg('木棉','你又要迟到哈哈哈哈','22:19',true)}
+    ${msg('周晴','别说了😭','22:19')}
+    <div class="unread-divider">3 条未读消息</div>
+    ${msg('周晴','林沐你去哪了？','2024-07-20 13:26',false,true)}
+    ${msg('周晴','婉婉说一直联系不上你','2024-07-20 13:27',false,true)}
+    ${msg('周晴','看到消息回一下吧，大家都挺担心你的','2024-07-20 18:41',false,true)}
+  `}
+};
+
+function msg(name,text,time,mine=false,unread=false){
+  return '<div class="message-row '+(mine?'mine ':'')+(unread?'unread':'')+'"><div class="message-bubble"><div class="msg-name">'+name+'</div><div>'+text+'</div><div class="msg-time">'+time+'</div></div></div>';
+}
+let echoUnreadTotal = 10;
+
+function updateMessageUnreadUI(){
+  const navUnread = document.getElementById('messageNavUnread');
+  const totalText = document.getElementById('messageUnreadTotal');
+
+  if(totalText){
+    totalText.textContent = echoUnreadTotal + ' 未读';
+  }
+
+  if(navUnread){
+    if(echoUnreadTotal > 0){
+      navUnread.textContent = echoUnreadTotal;
+      navUnread.style.display = '';
+    }else{
+      navUnread.style.display = 'none';
+    }
+  }
+}
+
+function markConversationRead(button){
+  if(!button) return;
+
+  const unread = Number(button.dataset.unread || 0);
+  if(unread <= 0) return;
+
+  echoUnreadTotal = Math.max(0, echoUnreadTotal - unread);
+  button.dataset.unread = '0';
+
+  const badge = button.querySelector('.unread-badge');
+  if(badge){
+    badge.remove();
+  }
+
+  updateMessageUnreadUI();
+}
+
+function selectConversation(button,key){
+  document.querySelectorAll('.conversation').forEach(item=>item.classList.remove('active'));
+  if(button) button.classList.add('active');
+
+  markConversationRead(button);
+
+  const chat=echoChats[key];
+  if(!chat) return;
+
+  document.getElementById('chatName').textContent=chat.name;
+  document.getElementById('chatStatus').textContent=chat.status;
+
+  const history=document.getElementById('chatHistory');
+  history.innerHTML=chat.html;
+
+  requestAnimationFrame(()=>{
+    history.scrollTop=history.scrollHeight;
+  });
+}
+function cannotSendMessage(){showEchoToast('该账号当前无法发送消息。');}
+
+
+function showHelpArticle(button,name){
+  document.querySelectorAll('.help-sidebar button').forEach(item => item.classList.remove('active'));
+  if(button) button.classList.add('active');
+  openHelp(name);
+}
+
+function openHelp(name){
+  document.querySelectorAll('.help-article').forEach(item => item.classList.remove('active'));
+  const article = document.getElementById('help-' + name);
+  if(article) article.classList.add('active');
+}
+
+function showDataDownloadArticle(){
+  openHelp('download-guide');
+}
+
+function searchHelp(){
+  const input = document.getElementById('helpSearchInput');
+  if(!input) return;
+  const key = input.value.trim().toLowerCase();
+  if(!key){
+    showEchoToast('请输入要搜索的帮助内容。');
+    return;
+  }
+  if(key === 'retained'){
+    openHelp('retained');
+    return;
+  }
+  const lostKeys = ['丢失数据','找回数据','查找数据','历史数据'];
+  if(lostKeys.some(k => key.includes(k))){ openHelp('lostdata'); return; }
+  showEchoToast('没有找到完全匹配的帮助内容。');
+}
+
+
+
+let lostDataScanned=false;
+let retainedUnlocked=false;
+function startLostDataScan(){
+  const a=document.getElementById('lostDataStart'), b=document.getElementById('lostDataScanning'), c=document.getElementById('lostDataResults'), d=document.getElementById('retainedRecovered');
+  if(retainedUnlocked){ if(a)a.style.display='none'; if(b)b.style.display='none'; if(c)c.style.display='none'; if(d)d.style.display='block'; return; }
+  if(a)a.style.display='none'; if(c)c.style.display='none'; if(b)b.style.display='block';
+  const status=document.getElementById('scanStatus');
+  setTimeout(()=>{if(status)status.textContent='正在检查历史文件……';},650);
+  setTimeout(()=>{if(status)status.textContent='正在检查不可见记录……';},1300);
+  setTimeout(()=>{if(b)b.style.display='none';if(c)c.style.display='block';lostDataScanned=true;},2050);
+}
+function openRetainedVerify(){
+  const m=document.getElementById('retainedVerifyModal'); const i=document.getElementById('retainedAnswer'); const e=document.getElementById('retainedError');
+  if(e)e.textContent=''; if(i)i.value=''; if(m)m.classList.add('show'); setTimeout(()=>i?.focus(),50);
+}
+function closeRetainedVerify(){document.getElementById('retainedVerifyModal')?.classList.remove('show');}
+function verifyRetained(){
+  const i=document.getElementById('retainedAnswer'), e=document.getElementById('retainedError');
+  const raw=(i?.value||'').replace(/[\s，。！？!?,.]/g,'');
+  if(raw!=='不会忘记' && raw!=='回声不会忘记'){if(e)e.textContent='验证失败。';return;}
+  retainedUnlocked=true; closeRetainedVerify();
+  document.getElementById('lostDataResults').style.display='none';
+  document.getElementById('retainedRecovered').style.display='block';
+  showEchoToast('验证通过。已恢复 3 项 retained 历史数据。');
+}
+function showRecovered(type){
+  const box=document.getElementById('recoveredContent'); if(!box)return;
+  if(type==='back') box.innerHTML=`<span class="help-kicker">RETAINED · 聊天记录</span><h2>回头 / 木棉</h2><div class="recovered-record"><small>2024-07-16 22:42 · 已删除</small><b>回头：</b>它叫 <strong>ECHO7</strong>。</div>`;
+  if(type==='pdf') box.innerHTML=`<span class="help-kicker">RETAINED · PDF</span><h2>项目调查摘要.pdf</h2><p><strong>文件性质：</strong>内部调查材料　　<strong>涉及项目：</strong>ECHO7　　<strong>关联产品：</strong>回声　　<strong>文件状态：</strong>非公开</p>
+<div class="help-note"><b>一、项目概述</b><p>ECHO7 是一套基于长期用户数据建立个人行为模型的分析系统。该项目并不只关注用户当前正在浏览什么，而是尝试通过持续记录用户在“回声”及关联服务中的行为，建立长期、可更新的个人模型。</p><p>系统的目标之一，是在用户明确表达需求之前，对其下一阶段可能产生的兴趣、需求、选择及行为变化进行预测。</p></div>
+<div class="help-note"><b>二、数据范围</b><p><strong>账号行为：</strong>登录时间与使用频率、在线时长、功能使用习惯、设备及账号状态变化。</p><p><strong>内容行为：</strong>浏览过的动态与话题、搜索关键词、停留时间、点赞、收藏、转发、评论，以及内容跳过、重复查看等行为。</p><p><strong>社交行为：</strong>关注与取消关注、私信及互动频率、联系人变化、用户之间的互动关系、社交圈变化。</p><p><strong>位置与活动：</strong>常用活动区域、地点变化、活跃时间段、长期位置变化趋势。</p><p><strong>部分已经由用户主动删除、撤回或当前客户端不再显示的数据，仍可能以历史记录形式被系统保留，并参与后续模型分析。</strong></p></div>
+<div class="help-note"><b>三、用户模型</b><p>ECHO7 会将长期行为数据组合为持续更新的用户画像。模型可能包含：兴趣倾向、作息规律、社交活跃程度、消费及内容偏好、常用活动区域、情绪与行为变化趋势、决策习惯、性格倾向、人际关系变化及近期生活状态。</p><p>系统不会只根据某一次行为进行判断，而会持续比较用户过去与当前的数据变化。例如，一个用户突然减少摄影内容浏览，同时增加求职、租房及异地生活相关内容，即使该用户从未公开表示准备离开当前城市，模型仍可能判断其生活状态即将发生变化。</p></div>
+<div class="help-note"><b>四、行为预测</b><p>在形成用户模型后，ECHO7 会进一步计算用户未来可能发生的行为。内部测试记录中出现的预测类型包括：工作状态变化、居住地点变化、兴趣转移、消费需求变化、社交关系变化、联系频率变化、特定内容响应概率，以及未来可能搜索的主题。</p><p>部分测试结果表明，当长期数据足够完整时，系统能够在用户本人公开表达意图之前发现明显的行为变化。</p><p><strong>系统试图预测的已经不只是“用户喜欢什么”，而是“用户接下来可能会做什么”。</strong></p></div>
+<div class="help-note"><b>五、性格与影响敏感度分析</b><p>除兴趣与行为预测外，项目资料显示，ECHO7 的部分模型还包含针对用户性格特征与决策模式的分类，包括：决策稳定性、从众倾向、风险偏好、情绪敏感度、社交依赖程度、对重复信息的接受程度及外部信息影响敏感度。</p><p>其中一项内部指标被标记为 <code>PERSUASION SUSCEPTIBILITY</code>（说服影响敏感度）。在部分非正式材料中，该指标被直接称为<strong>“可 PUA 程度”</strong>。</p><p>该指标用于评估用户的判断和选择在多大程度上可能受到外部信息环境影响。也就是说，模型所分析的不只是“这个人是什么样的人”，还包括<strong>“这个人的决定有多容易被影响”</strong>。</p></div>
+<div class="help-note"><b>六、匿名样本 · USER_0417</b><p><code>摄影内容浏览 ↓<br>求职相关内容 ↑<br>异地生活内容 ↑<br>租房相关内容 ↑<br>夜间活跃时间 ↑<br>固定联系人互动 ↓</code></p><p><code>生活状态变化概率　HIGH<br>居住地点变化概率　74%<br>工作 / 学业变化概率　68%<br>社交关系变化概率　61%<br><br>PERSONALITY PROFILE<br>决策独立性　MEDIUM<br>风险接受程度　HIGH<br>情绪敏感度　MEDIUM<br><br>PERSUASION SUSCEPTIBILITY　57 / 100</code></p><p><strong>预测事件：</strong>工作或学业状态发生变化；居住地点发生变化；固定社交关系发生变化。</p></div>
+<div class="help-note"><b>七、调查备注</b><p>目前无法确认 ECHO7 实际覆盖的用户数量。但现有材料已经能够确认，该项目处理的数据范围明显超过普通内容推荐所需要的信息。</p><p><strong>需要进一步确认：</strong><br>1. 用户主动删除的数据是否真正从系统中删除。<br>2. 用户是否知道自己的位置、社交关系及长期行为正在被组合分析。<br>3. 性格及“说服影响敏感度”等分析结果被用于哪些实际功能。<br>4. 行为预测结果是否已经接入“回声”的推荐系统。<br>5. 是否存在根据预测结果主动改变用户信息环境的测试。</p></div>`;
+  if(type==='null') box.innerHTML=`<span class="help-kicker">RETAINED · 聊天记录</span><h2>NULL / 木棉</h2><div class="recovered-record"><small>2024-07-17 02:13 · 已删除</small><b>NULL：</b>别再查 ECHO7。<br><br><b>木棉：</b>你是谁？<br><br><b>木棉：</b>你怎么知道 ECHO7？</div><div class="recovered-record"><small>2024-07-19 01:37 · 已删除</small><b>NULL：</b>别去，后果自负。<br><br><b>木棉：</b>你怎么知道我要去哪？<br><br><b>木棉：</b>你到底是谁？</div>`;
+  document.getElementById('recoveredModal')?.classList.add('show');
+}
+function closeRecovered(){document.getElementById('recoveredModal')?.classList.remove('show');}
+document.getElementById('retainedAnswer')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyRetained();});
+
+
+window.addEventListener('focus',updateEchoTriggerNotice);
+window.addEventListener('storage',updateEchoTriggerNotice);
+
+document.addEventListener('DOMContentLoaded',()=>{
+  updateMessageUnreadUI();
+  updateEchoTriggerNotice();
+  const firstChat=document.querySelector('.conversation[data-chat="back"]');
+  if(firstChat) selectConversation(firstChat,'back');
+});
+</script>
+</body>
+</html>

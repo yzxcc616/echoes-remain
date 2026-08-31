@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>回声未止</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+
+      background:
+        radial-gradient(
+          circle at 50% 0%,
+          rgba(70, 125, 160, 0.10),
+          transparent 38%
+        ),
+        radial-gradient(
+          circle at 15% 50%,
+          rgba(40, 80, 110, 0.05),
+          transparent 30%
+        ),
+        #070a0d;
+
+      color: #dce4ea;
+
+      font-family:
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+
+      overflow-x: hidden;
+
+      transition: opacity 0.8s ease;
+    }
+
+    body::before {
+      content: "";
+
+      position: fixed;
+      inset: 0;
+
+      z-index: 10;
+
+      pointer-events: none;
+
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+
+      opacity: 0.7;
+    }
+
+    .background-data {
+      position: fixed;
+      inset: 0;
+
+      z-index: 0;
+
+      pointer-events: none;
+      overflow: hidden;
+
+      font-family: monospace;
+
+      font-size: 11px;
+      letter-spacing: 2px;
+
+      color: rgba(88, 148, 185, 0.045);
+    }
+
+    .data-left {
+      position: absolute;
+
+      left: 3%;
+      top: 8%;
+
+      line-height: 5;
+    }
+
+    .data-right {
+      position: absolute;
+
+      right: 4%;
+      top: 12%;
+
+      text-align: right;
+
+      line-height: 5;
+    }
+
+    .data-bottom {
+      position: absolute;
+
+      bottom: 3%;
+      left: 8%;
+
+      word-spacing: 45px;
+
+      opacity: 0.7;
+    }
+
+    .page {
+      position: relative;
+
+      z-index: 1;
+
+      width: min(1350px, 92%);
+
+      margin: auto;
+    }
+
+    .hero {
+      min-height: 38vh;
+
+      display: flex;
+      flex-direction: column;
+
+      justify-content: center;
+      align-items: center;
+
+      text-align: center;
+
+      padding-top: 35px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+
+      letter-spacing: 7px;
+
+      color: #667783;
+
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: clamp(42px, 5vw, 70px);
+
+      font-weight: 300;
+
+      letter-spacing: 18px;
+
+      margin-right: -18px;
+
+      color: #edf5fa;
+
+      text-shadow:
+        0 0 12px rgba(145, 205, 240, 0.22),
+        0 0 35px rgba(90, 160, 205, 0.10);
+    }
+
+    .english-title {
+      margin-top: 12px;
+
+      font-size: 11px;
+
+      letter-spacing: 9px;
+
+      color: #7d9aab;
+    }
+
+    .scroll {
+      margin-top: 30px;
+
+      font-size: 9px;
+
+      letter-spacing: 5px;
+
+      color: #52636f;
+    }
+
+    .arrow {
+      margin-top: 8px;
+
+      color: #6a9dbd;
+
+      font-size: 15px;
+
+      animation: arrowMove 2s infinite;
+    }
+
+    @keyframes arrowMove {
+      0%,
+      100% {
+        transform: translateY(0);
+
+        opacity: 0.4;
+      }
+
+      50% {
+        transform: translateY(5px);
+
+        opacity: 1;
+      }
+    }
+
+    .gameplay {
+      border-top:
+        1px solid rgba(130, 175, 200, 0.08);
+
+      border-bottom:
+        1px solid rgba(130, 175, 200, 0.08);
+
+      display: grid;
+
+      grid-template-columns:
+        repeat(4, 1fr);
+    }
+
+    .game-card {
+      min-height: 240px;
+
+      padding: 32px 28px;
+
+      border-right:
+        1px solid rgba(130, 175, 200, 0.08);
+
+      transition:
+        background 0.4s ease;
+    }
+
+    .game-card:last-child {
+      border-right: none;
+    }
+
+    .game-card:hover {
+      background:
+        rgba(90, 150, 190, 0.025);
+    }
+
+    .number {
+      font-family: monospace;
+
+      font-size: 10px;
+
+      letter-spacing: 3px;
+
+      color: #729ab3;
+
+      margin-bottom: 18px;
+    }
+
+    .game-title {
+      font-size: 23px;
+
+      font-weight: 300;
+
+      letter-spacing: 5px;
+
+      margin-bottom: 18px;
+
+      color: #e5edf2;
+    }
+
+    .game-title span {
+      color: #6da1c1;
+
+      margin-right: 10px;
+    }
+
+    .description {
+      font-size: 13px;
+
+      line-height: 2;
+
+      color: #89959d;
+    }
+
+    .description strong {
+      color: #c3d1da;
+
+      font-weight: 400;
+    }
+
+    .final {
+      min-height: 36vh;
+
+      display: flex;
+
+      flex-direction: column;
+
+      justify-content: center;
+      align-items: center;
+
+      text-align: center;
+
+      padding: 55px 20px;
+    }
+
+    .quote {
+      font-size: 16px;
+
+      line-height: 2.2;
+
+      letter-spacing: 4px;
+
+      color: #9daab3;
+    }
+
+    .quote-highlight {
+      color: #74a8c7;
+    }
+
+    .start-button {
+      margin-top: 30px;
+
+      min-width: 270px;
+
+      padding: 14px 35px;
+
+      border:
+        1px solid #5b89a5;
+
+      background:
+        rgba(15, 28, 36, 0.25);
+
+      color: #d9ecf7;
+
+      font-size: 15px;
+
+      letter-spacing: 8px;
+
+      cursor: pointer;
+
+      position: relative;
+
+      overflow: hidden;
+
+      box-shadow:
+        inset 0 0 18px
+          rgba(80, 150, 190, 0.04),
+        0 0 18px
+          rgba(80, 150, 190, 0.05);
+
+      transition: 0.35s ease;
+    }
+
+    .start-button::before {
+      content: "";
+
+      position: absolute;
+
+      top: 0;
+      left: -120%;
+
+      width: 70%;
+      height: 100%;
+
+      background:
+        linear-gradient(
+          90deg,
+          transparent,
+          rgba(150, 210, 240, 0.12),
+          transparent
+        );
+
+      transform: skewX(-20deg);
+
+      transition: 0.6s;
+    }
+
+    .start-button:hover {
+      border-color: #8ab9d5;
+
+      color: white;
+
+      box-shadow:
+        0 0 30px
+          rgba(80, 150, 190, 0.15),
+        inset 0 0 20px
+          rgba(80, 150, 190, 0.06);
+    }
+
+    .start-button:hover::before {
+      left: 150%;
+    }
+
+    .footer {
+      margin-top: 18px;
+
+      font-size: 8px;
+
+      letter-spacing: 5px;
+
+      color: #4b5a63;
+    }
+
+    .fade {
+      opacity: 0;
+
+      transform: translateY(15px);
+
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+    }
+
+    .fade.show {
+      opacity: 1;
+
+      transform: translateY(0);
+    }
+
+    .story-overlay {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 100;
+
+      display: flex;
+
+      justify-content: center;
+      align-items: center;
+
+      padding: 25px;
+
+      background:
+        rgba(2, 5, 7, 0.88);
+
+      backdrop-filter: blur(8px);
+
+      opacity: 0;
+
+      visibility: hidden;
+
+      transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
+    }
+
+    .story-overlay.show {
+      opacity: 1;
+
+      visibility: visible;
+    }
+
+    .story-modal {
+      width: min(600px, 90vw);
+
+      max-height: 85vh;
+
+      overflow-y: auto;
+
+      position: relative;
+
+      padding: 42px 48px;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(15, 23, 29, 0.98),
+          rgba(7, 11, 15, 0.98)
+        );
+
+      border:
+        1px solid
+        rgba(105, 166, 200, 0.35);
+
+      box-shadow:
+        0 0 70px
+          rgba(55, 125, 165, 0.10),
+        inset 0 0 35px
+          rgba(80, 145, 180, 0.025);
+
+      transform:
+        translateY(25px)
+        scale(0.98);
+
+      transition:
+        transform 0.5s ease;
+    }
+
+    .story-overlay.show
+    .story-modal {
+      transform:
+        translateY(0)
+        scale(1);
+    }
+
+    .story-modal::before {
+      content: "";
+
+      position: absolute;
+
+      inset: 0;
+
+      pointer-events: none;
+
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.012) 0px,
+          rgba(255,255,255,0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    .story-number {
+      position: relative;
+
+      z-index: 2;
+
+      font-family: monospace;
+
+      font-size: 9px;
+
+      letter-spacing: 4px;
+
+      color: #58798d;
+
+      margin-bottom: 13px;
+    }
+
+    .story-title {
+      position: relative;
+
+      z-index: 2;
+
+      font-size: 27px;
+
+      font-weight: 300;
+
+      letter-spacing: 8px;
+
+      color: #e7f1f7;
+    }
+
+    .story-line {
+      position: relative;
+
+      z-index: 2;
+
+      width: 45px;
+
+      height: 1px;
+
+      margin:
+        20px 0 27px;
+
+      background: #6596b5;
+    }
+
+    .story-content {
+      position: relative;
+
+      z-index: 2;
+
+      font-size: 13px;
+
+      line-height: 2;
+
+      color: #939fa7;
+    }
+
+    .story-content p {
+      margin-bottom: 12px;
+    }
+
+    .story-highlight {
+      color: #c6d9e5;
+    }
+
+    .last-text {
+      margin-top: 25px !important;
+
+      color: #d0dbe1;
+
+      line-height: 2.2 !important;
+    }
+
+    .enter-button {
+      position: relative;
+
+      z-index: 2;
+
+      margin-top: 20px;
+
+      padding: 12px 27px;
+
+      background: transparent;
+
+      border: none;
+
+      border-bottom:
+        1px solid #6596b5;
+
+      color: #b9d5e5;
+
+      font-size: 12px;
+
+      letter-spacing: 5px;
+
+      cursor: pointer;
+
+      transition: 0.3s ease;
+    }
+
+    .enter-button:hover {
+      color: white;
+
+      padding-left: 34px;
+
+      text-shadow:
+        0 0 12px
+        rgba(125, 190, 225, 0.5);
+    }
+
+    .page-fade {
+      opacity: 0;
+    }
+
+    @media (max-width: 950px) {
+      .gameplay {
+        grid-template-columns:
+          repeat(2, 1fr);
+      }
+
+      .game-card:nth-child(2) {
+        border-right: none;
+      }
+
+      .game-card:nth-child(1),
+      .game-card:nth-child(2) {
+        border-bottom:
+          1px solid
+          rgba(130, 175, 200, 0.08);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gameplay {
+        grid-template-columns: 1fr;
+      }
+
+      .game-card {
+        border-right: none;
+
+        border-bottom:
+          1px solid
+          rgba(130, 175, 200, 0.08);
+      }
+
+      .title {
+        font-size: 42px;
+
+        letter-spacing: 10px;
+
+        margin-right: -10px;
+      }
+
+      .english-title {
+        letter-spacing: 5px;
+      }
+
+      .story-modal {
+        padding: 32px 28px;
+      }
+
+      .story-title {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="background-data">
+
+    <div class="data-left">
+      &gt; SEARCHING...<br>
+      &gt; USER_RECORD...<br>
+      SYSTEM.LOG<br>
+      &gt; ACCESS_RECORD...
+    </div>
+
+    <div class="data-right">
+      ARCHIVE.LOG<br>
+      USER_DATA<br>
+      RECORD_STATUS<br>
+      SYSTEM_ARCHIVE<br>
+      &gt; SEARCH
+    </div>
+
+    <div class="data-bottom">
+      SYSTEM / ARCHIVE / USER RECORD / SEARCH / MEMORY
+    </div>
+
+  </div>
+
+
+  <main class="page">
+
+    <section class="hero">
+
+      <div class="hero-label fade">
+        一 场 未 结 束 的 调 查
+      </div>
+
+      <h1 class="title fade">
+        回声未止
+      </h1>
+
+      <div class="english-title fade">
+        ECHOES REMAIN
+      </div>
+
+      <div class="scroll fade">
+        向 下 滑 动
+      </div>
+
+      <div class="arrow">
+        ↓
+      </div>
+
+    </section>
+
+
+    <section class="gameplay">
+
+      <div class="game-card fade">
+
+        <div class="number">
+          01 / SEARCH
+        </div>
+
+        <h2 class="game-title">
+          <span>→</span>搜索
+        </h2>
+
+        <p class="description">
+          调查过程中，你会接触到不同的人名、地点、事件与信息。
+          使用浏览器搜索你认为重要的内容，
+          <strong>
+            也许会找到新的方向。
+          </strong>
+        </p>
+
+      </div>
+
+
+      <div class="game-card fade">
+
+        <div class="number">
+          02 / EXPLORE
+        </div>
+
+        <h2 class="game-title">
+          <span>→</span>浏览
+        </h2>
+
+        <p class="description">
+          网页、论坛、社交平台和这台电脑中的文件，
+          都可能留下过去的痕迹。
+          有些信息只有在了解更多之后，
+          <strong>
+            才会显现出真正的意义。
+          </strong>
+        </p>
+
+      </div>
+
+
+      <div class="game-card fade">
+
+        <div class="number">
+          03 / RECORD
+        </div>
+
+        <h2 class="game-title">
+          <span>→</span>记录
+        </h2>
+
+        <p class="description">
+          游戏不会自动整理线索，
+          也不会告诉你什么是“重要信息”。
+          <strong>
+            请记住你看到的名字、日期、地点与关键词。
+          </strong>
+        </p>
+
+      </div>
+
+
+      <div class="game-card fade">
+
+        <div class="number">
+          04 / DECIDE
+        </div>
+
+        <h2 class="game-title">
+          <span>→</span>判断
+        </h2>
+
+        <p class="description">
+          这里没有任务列表，
+          也没有唯一规定的调查顺序。
+          当你认为自己已经了解发生过什么，
+          <strong>
+            如何处理你找到的东西，由你决定。
+          </strong>
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <section class="final">
+
+      <div class="quote fade">
+
+        你要寻找的，不一定是被藏起来的东西。
+
+        <br>
+
+        也可能是那些
+
+        <span class="quote-highlight">
+          从未真正消失
+        </span>
+
+        的东西。
+
+      </div>
+
+
+      <button
+        class="start-button fade"
+        id="startButton"
+      >
+        开 始 游 戏
+      </button>
+
+
+      <div class="footer">
+        ECHOES REMAIN / 2026
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <div
+    class="story-overlay"
+    id="storyOverlay"
+  >
+
+    <div class="story-modal">
+
+      <div class="story-number">
+        INTRODUCTION
+      </div>
+
+
+      <h2 class="story-title">
+        我是谁
+      </h2>
+
+
+      <div class="story-line"></div>
+
+
+      <div class="story-content">
+
+        <p>
+          我叫
+          <span class="story-highlight">
+            陈屿
+          </span>
+          ，26岁，是一名软件工程师。
+        </p>
+
+
+        <p>
+          两年前，我最好的朋友
+          <span class="story-highlight">
+            林沐
+          </span>
+          失踪了。
+        </p>
+
+
+        <p>
+          2024年7月19日之后，
+          再也没有人见过她。
+        </p>
+
+
+        <p>
+          我找过她很久。
+        </p>
+
+
+        <p>
+          警方调查过她去过的地方，
+          也问过她身边的人，
+          但最后什么都没有找到。
+        </p>
+
+
+        <p>
+          两年过去了，
+          我还是不知道她去了哪里。
+        </p>
+
+
+        <p class="last-text">
+          我不相信一个人可以什么都不留下，
+          就这样消失。
+
+          <br><br>
+
+          所以，我想再找一次。
+
+          <br>
+
+          <span class="story-highlight">
+            你能帮我吗？
+          </span>
+        </p>
+
+      </div>
+
+
+      <button
+        class="enter-button"
+        id="enterButton"
+      >
+        开 始 调 查 →
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <script>
+    const fadeElements =
+      document.querySelectorAll(".fade");
+
+    const observer =
+      new IntersectionObserver(
+        entries => {
+
+          entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+              entry.target.classList.add("show");
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.15
+        }
+      );
+
+    fadeElements.forEach(element => {
+      observer.observe(element);
+    });
+
+
+    const startButton =
+      document.getElementById("startButton");
+
+    const storyOverlay =
+      document.getElementById("storyOverlay");
+
+    const enterButton =
+      document.getElementById("enterButton");
+
+
+    startButton.addEventListener(
+      "click",
+      () => {
+
+        storyOverlay.classList.add("show");
+
+      }
+    );
+
+
+    enterButton.addEventListener(
+      "click",
+      () => {
+
+        document.body.classList.add("page-fade");
+
+        setTimeout(() => {
+
+          window.location.href = "game.html";
+
+        }, 800);
+
+      }
+    );
+  </script>
+
+</body>
+</html>

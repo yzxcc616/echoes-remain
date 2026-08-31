@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回声未止 · 最终确认</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03070a;color:#e9f1f5;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,rgba(49,117,149,.14),transparent 36%),linear-gradient(135deg,#020609,#071119 50%,#020609)}
+.wrap{position:relative;width:min(820px,88vw);height:100%;margin:auto;display:flex;align-items:center}.panel{width:100%;padding:52px 56px;border:1px solid rgba(129,180,204,.14);border-radius:14px;background:rgba(6,13,18,.8);box-shadow:0 30px 90px #0007}
+.tag{font:10px monospace;letter-spacing:4px;color:#7195a6;margin-bottom:15px}h1{font-size:29px;font-weight:400;letter-spacing:5px}.intro{line-height:2;color:#bdccd3}.intro strong{color:#f5fafc}
+.q{display:none;opacity:0;transition:opacity .65s}.q.show{display:block;opacity:1}.num{font:10px monospace;letter-spacing:3px;color:#7195a6;margin-bottom:18px}.qt{font-size:25px;line-height:1.6;letter-spacing:2px;margin-bottom:25px}.q.last .qt{font-size:30px;font-weight:700;color:white}
+.row{display:flex;gap:12px;flex-wrap:wrap}input{flex:1;min-width:240px;height:48px;padding:0 16px;border-radius:8px;border:1px solid #6e9bb655;background:#0004;color:white;font-size:15px;outline:none}
+button{height:48px;padding:0 24px;border-radius:8px;border:1px solid #83bdd866;background:#4a94b72b;color:white;cursor:pointer;letter-spacing:2px}.note{margin-top:14px;font-size:11px;color:#93a7b1}.fade{opacity:0!important}.start{margin-top:30px}
+</style></head><body><div class="wrap"><div class="panel">
+<div id="intro"><div class="tag">INVESTIGATION ARCHIVE / FINAL CONFIRMATION</div><h1>调查档案 · 最终确认</h1><div class="intro">你已经完成了自己的选择。<br>但在关闭这份档案之前，还有最后几件事需要确认。<br><br><strong>你真的知道，两年前发生了什么吗？</strong></div><button class="start" onclick="startQ()">开始确认 →</button></div>
+<div class="q" id="q1"><div class="num">QUESTION 01 / 04</div><div class="qt">帮助林沐调查的人是谁？</div><div class="row"><input><button onclick="nextQ(1)">确认 →</button></div></div>
+<div class="q" id="q2"><div class="num">QUESTION 02 / 04</div><div class="qt">致使林沐失踪的人是谁？</div><div class="row"><input><button onclick="nextQ(2)">确认 →</button></div></div>
+<div class="q" id="q3"><div class="num">QUESTION 03 / 04</div><div class="qt">故事中的“我”是谁？</div><div class="row"><input><button onclick="nextQ(3)">确认 →</button></div></div>
+<div class="q last" id="q4"><div class="num">QUESTION 04 / 04</div><div class="qt">屏幕前的玩家，你是谁？</div><div class="row"><input id="player"><button onclick="finishQ()">确认答案 →</button></div><div class="note">（请回答你自己认为的答案，此答案不会影响故事的结局）</div></div>
+</div></div><script>
+function showQ(id){const e=document.getElementById(id);e.classList.add("show");setTimeout(()=>e.querySelector("input")?.focus(),100)}
+function startQ(){const e=document.getElementById("intro");e.classList.add("fade");setTimeout(()=>{e.style.display="none";showQ("q1")},650)}
+function nextQ(n){const e=document.getElementById("q"+n);e.classList.add("fade");setTimeout(()=>{e.style.display="none";showQ("q"+(n+1))},650)}
+function finishQ(){localStorage.setItem("final_player_answer",document.getElementById("player").value);document.getElementById("q4").classList.add("fade");setTimeout(()=>location.href="full-story.html",800)}
+document.querySelectorAll("input").forEach((e,i)=>e.addEventListener("keydown",x=>{if(x.key==="Enter"){i<3?nextQ(i+1):finishQ()}}));
+</script></body></html>
